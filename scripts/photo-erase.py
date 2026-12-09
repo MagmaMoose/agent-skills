@@ -447,7 +447,7 @@ def grid(a):
 
 
 def fill(a):
-    if os.path.abspath(a.out) == os.path.abspath(a.image):
+    if os.path.realpath(a.out) == os.path.realpath(a.image):
         sys.exit('write the result to a new file; the original stays untouched')
     spec = read_spec(a.spec)
     if not spec.get('remove'):
