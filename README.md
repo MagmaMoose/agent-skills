@@ -32,6 +32,7 @@ Every workflow is named `{noun}-{verb}`: the thing it acts on, then what it does
 | Architecture diagram | `/mm:diagram-draw` | `diagram-draw` |
 | Welcome-back report | `/mm:catchup-write` | `catchup-write` |
 | Email writing | `/mm:email-write` | `email-write` |
+| Photo object removal | `/mm:photo-erase` | `photo-erase` |
 
 `pr-purge` clears every open pull request in a GitHub organisation, so none is left to worry
 about: each ends merged, or closed with a reason, or open with the exact thing only the owner
@@ -222,6 +223,15 @@ and their questions answered with exact facts. Messages that ask for something o
 planning pass first, and every draft gets a de-AI pass when those tools are installed. It never
 sends anything itself.
 
+`photo-erase` removes people or objects from a photo and fills the gap from the rest of the same
+photo. The agent reads coordinates off zoomed, gridded crops and writes a small JSON spec: what to
+remove, what to keep, what never to copy into the gap, which straight lines must carry through it,
+and any soft cast shadow to lift. It checks the masks painted over the photo before filling, then
+inspects every fill zoomed in next to the original and fixes the spec, not the pixels, until
+nothing is left behind. The fill copies texture rather than generating it, so it can't invent what
+the object hid, such as a face or text, and the workflow says so instead of handing over a smear.
+It writes a new file and never touches the original.
+
 ### Renamed workflows
 
 `update-docs` is now `docs-update` and `tvos-swiftui` is now `swiftui-build`, so every workflow reads `{noun}-{verb}`. `pr-sweep` is now `pr-purge`. The old names still resolve as deprecated aliases that forward to the new ones, so existing headless installs and scripts keep working. They will be removed in a future release; move to the new names.
@@ -322,8 +332,10 @@ Use the context-optimise skill to set up the context stack in this repo.
 ```
 
 Every script is resolved by its workflow under `${CLAUDE_PLUGIN_ROOT}/scripts/`, `.claude/scripts/`,
-or `scripts/`, with a documented fallback when it isn't present. The two Python scripts are
-stdlib-only Python 3.
+or `scripts/`, with a documented fallback when it isn't present. `build-review-payload.py` and
+`docs-audit.py` are stdlib-only Python 3. `photo-erase.py` is the one exception: image work needs
+NumPy, SciPy, Numba and Pillow, so it declares them inline (PEP 723) and runs with `uv run`, which
+fetches them into a throwaway environment and installs nothing.
 
 `scripts/build-review-payload.py` assembles and validates the single GitHub review payload
 for `pr-review`, so review bodies and inline comments are written as plain Markdown instead of
@@ -375,6 +387,19 @@ which is noisier, so the reader can tell how much to trust each section.
 
 ```bash
 scripts/brag-harvest.sh . ./harvest/brag
+```
+
+`scripts/photo-erase.py` does the pixel work of `photo-erase`. `grid` writes a zoomed crop with a
+labelled pixel grid and, given a spec, paints its masks and the fill window over the photo. `fill`
+is multi-scale PatchMatch with EM voting, guided by position and by the spec's straight edges, with
+an optional lift for a soft cast shadow and a tone match at the border of the gap. It works at any
+size (about ten seconds at 12 MP), keeps the EXIF data and colour profile, bakes in the rotation and
+refuses to overwrite the original. `selftest` fills a synthetic photo and checks that the fill stays
+on the right side of an edge, never changes a kept pixel, copies nothing marked avoid and lifts the
+shadow.
+
+```bash
+uv run scripts/photo-erase.py selftest
 ```
 
 ## License

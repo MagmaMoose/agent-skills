@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-13",
+  "generated": "2026-12-09",
   "summary": "Shared agent workflows for Claude Code and Codex, covering PR review, PR triage, PR and issue sweeps, post-gate security and quality review, documentation sync, docs anonymisation, Kubernetes platform audit, Kubernetes observability stack, codebase prune, architecture diagrams, MikroTik RouterOS reference, tvOS SwiftUI, macOS SwiftUI, and context optimisation. Canonical logic lives in shared/; commands/ and skills/ are thin adapters for their respective platforms. Scripts provide standalone harvesters and payload builders used by the heavier workflows.",
   "entrypoints": [
     "commands/pr-review.md: Claude Code slash commands \u2014 each file in commands/ is /mm:{stem}",
@@ -7,7 +7,8 @@
     "scripts/build-review-payload.py: standalone payload builder for pr-review",
     "scripts/docs-audit.py: standalone docs auditor for docs-update",
     "scripts/k8s-harvest.sh: standalone cluster harvester for k8s-audit",
-    "scripts/cruft-harvest.sh: standalone repo harvester for codebase-prune"
+    "scripts/cruft-harvest.sh: standalone repo harvester for codebase-prune",
+    "scripts/photo-erase.py: grid previews and PatchMatch fill for photo-erase (uv run)"
   ],
   "modules": {
     "shared": {
@@ -40,7 +41,8 @@
         "mikrotik/security.md",
         "mikrotik/upgrades.md",
         "catchup-write.md",
-        "email-write.md"
+        "email-write.md",
+        "photo-erase.md"
       ],
       "depends_on": []
     },
@@ -70,7 +72,8 @@
         "tvos-swiftui.md (deprecated -> swiftui-build)",
         "update-docs.md (deprecated -> docs-update)",
         "catchup-write.md",
-        "email-write.md"
+        "email-write.md",
+        "photo-erase.md"
       ],
       "depends_on": [
         "shared"
@@ -102,7 +105,8 @@
         "tvos-swiftui (deprecated -> swiftui-build)",
         "update-docs (deprecated -> docs-update)",
         "catchup-write",
-        "email-write"
+        "email-write",
+        "photo-erase"
       ],
       "depends_on": [
         "shared"
@@ -110,19 +114,20 @@
     },
     "scripts": {
       "path": "scripts/",
-      "purpose": "Standalone harvesters and payload builders. Stdlib-only Python 3; no pip install required. Never writes inside the target repo; never installs anything.",
+      "purpose": "Standalone harvesters, payload builders and the photo-erase image tool. Stdlib-only Python 3, except photo-erase.py, whose dependencies uv run fetches into a throwaway environment. Never writes inside the target repo; never installs anything.",
       "exports": [
         "build-review-payload.py: assembles GitHub review payload for pr-review (optional; pr-review falls back if missing)",
         "docs-audit.py: mechanical docs audit for docs-update",
         "k8s-harvest.sh: read-only cluster dump for k8s-audit; never harvests secret values",
         "cruft-harvest.sh: read-only repo dump for codebase-prune; universe is git ls-files",
-        "brag-harvest.sh: read-only brand, copy and claim dump for brag-profile; strips token rationale comments; universe is git ls-files"
+        "brag-harvest.sh: read-only brand, copy and claim dump for brag-profile; strips token rationale comments; universe is git ls-files",
+        "photo-erase.py: gridded zoom crops, mask preview and PatchMatch fill for photo-erase; dependencies declared inline (PEP 723); never overwrites the original"
       ],
       "depends_on": []
     },
     "claude-plugin": {
       "path": ".claude-plugin/",
-      "purpose": "Claude Code plugin manifests. marketplace.json for registry; plugin.json defines the mm plugin (version 0.17.0).",
+      "purpose": "Claude Code plugin manifests. marketplace.json for registry; plugin.json defines the mm plugin (version 0.18.0).",
       "exports": [
         "marketplace.json",
         "plugin.json"
@@ -131,7 +136,7 @@
     },
     "codex-plugin": {
       "path": ".codex-plugin/",
-      "purpose": "Codex plugin manifest. plugin.json defines the agent-skills Codex plugin (version 1.15.0).",
+      "purpose": "Codex plugin manifest. plugin.json defines the agent-skills Codex plugin (version 1.16.0).",
       "exports": [
         "plugin.json"
       ],
@@ -176,6 +181,13 @@
       "note": "shared/codebase-prune.md uses scripts/cruft-harvest.sh for the read-only repo dump"
     },
     {
+      "caller": "commands/photo-erase.md",
+      "calls": [
+        "shared/photo-erase.md"
+      ],
+      "note": "shared/photo-erase.md uses scripts/photo-erase.py for the grid previews and the fill; there is no fallback without it"
+    },
+    {
       "caller": "commands/k8s-observability-stack.md",
       "calls": [
         "shared/k8s-observability-stack.md",
@@ -213,7 +225,7 @@
     "naming": "Workflows follow {noun}-{verb}. New workflows must be complete across all three layers: shared/, commands/, skills/.",
     "backwards_compat": "Claude command namespace is mm since plugin 0.15.0; it was claude-skills. Old installs reinstall as mm@magmamoose.",
     "deprecated_aliases": "tvos-swiftui -> swiftui-build, update-docs -> docs-update. Forward only; will be removed in a future release.",
-    "scripts": "Stdlib-only Python 3. Never add pip or external dependencies.",
+    "scripts": "Stdlib-only Python 3, except photo-erase.py: image work needs numpy, scipy, numba and pillow, declared inline (PEP 723) and fetched by uv run into a throwaway environment. Never pip install into the user's environment.",
     "idempotent": "All workflows are idempotent. Second run merges, does not duplicate or clobber.",
     "plugin_versions": "Claude plugin and Codex plugin have separate version numbers. Bump both on release."
   }
