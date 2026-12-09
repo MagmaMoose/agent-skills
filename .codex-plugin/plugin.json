@@ -1,7 +1,7 @@
 {
   "name": "agent-skills",
-  "version": "1.15.0",
-  "description": "Shared PR review, PR triage, org-wide PR purge, issue sweep, post-gate security review, post-gate quality review, documentation sync, docs anonymisation, Kubernetes platform audit, Kubernetes observability stack, codebase prune, architecture diagrams, MikroTik RouterOS reference, tvOS SwiftUI, macOS SwiftUI, context optimisation, global context optimisation, launch-video brand profiling, welcome-back report, and email writing workflows for MagmaMoose agents.",
+  "version": "1.16.0",
+  "description": "Shared PR review, PR triage, org-wide PR purge, issue sweep, post-gate security review, post-gate quality review, documentation sync, docs anonymisation, Kubernetes platform audit, Kubernetes observability stack, codebase prune, architecture diagrams, MikroTik RouterOS reference, tvOS SwiftUI, macOS SwiftUI, context optimisation, global context optimisation, launch-video brand profiling, welcome-back report, email writing, and photo object removal workflows for MagmaMoose agents.",
   "author": {
     "name": "Caleb Sargeant",
     "email": "caleb@magmamoose.com",
@@ -58,13 +58,16 @@
     "handover",
     "automation",
     "email",
-    "writing"
+    "writing",
+    "photo",
+    "image-editing",
+    "inpainting"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "MagmaMoose Agent Skills",
-    "shortDescription": "Shared PR review, triage, PR and issue sweeps, post-gate security review, post-gate quality review, docs sync, docs anonymisation, Kubernetes audit, Kubernetes observability stack, codebase prune, architecture diagrams, MikroTik RouterOS reference, tvOS SwiftUI, macOS SwiftUI, context optimisation, global context optimisation, launch-video brand profiling, welcome-back report, and email writing workflows.",
-    "longDescription": "Shared PR review, PR triage, PR and issue sweeps, post-gate security review, post-gate quality review, documentation sync, docs anonymisation, Kubernetes platform audit, Kubernetes observability stack, codebase prune, architecture diagrams, MikroTik RouterOS reference, tvOS SwiftUI, macOS SwiftUI, context optimisation, global context optimisation, launch-video brand profiling, welcome-back report, and email writing workflows for MagmaMoose agents, packaged as reusable Codex skills.",
+    "shortDescription": "Shared PR review, triage, PR and issue sweeps, post-gate security review, post-gate quality review, docs sync, docs anonymisation, Kubernetes audit, Kubernetes observability stack, codebase prune, architecture diagrams, MikroTik RouterOS reference, tvOS SwiftUI, macOS SwiftUI, context optimisation, global context optimisation, launch-video brand profiling, welcome-back report, email writing, and photo object removal workflows.",
+    "longDescription": "Shared PR review, PR triage, PR and issue sweeps, post-gate security review, post-gate quality review, documentation sync, docs anonymisation, Kubernetes platform audit, Kubernetes observability stack, codebase prune, architecture diagrams, MikroTik RouterOS reference, tvOS SwiftUI, macOS SwiftUI, context optimisation, global context optimisation, launch-video brand profiling, welcome-back report, email writing, and photo object removal workflows for MagmaMoose agents, packaged as reusable Codex skills.",
     "developerName": "MagmaMoose",
     "category": "Productivity",
     "capabilities": [
@@ -90,7 +93,8 @@
       "Use the brag-profile skill to cache this repo's brand facts and make a launch video.",
       "Use the catchup-write skill to write a welcome-back report for a colleague returning from leave.",
       "Use the email-write skill to draft a reply to this email.",
-      "Use the global-context-optimise skill to cut noise from my global agent setup."
+      "Use the global-context-optimise skill to cut noise from my global agent setup.",
+      "Use the photo-erase skill to remove the people behind me in this photo."
     ]
   }
 }
