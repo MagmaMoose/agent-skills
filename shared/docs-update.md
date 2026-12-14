@@ -637,8 +637,11 @@ builds fails on one over-long line, and then the Docs check is red on the defaul
 every pull request after it. Run what that workflow runs, against the repo's own config:
 
 ```bash
-cfg=$(ls .markdownlint.jsonc .markdownlint.json .markdownlint.yaml .markdownlint.yml 2>/dev/null | head -1)
-[ -n "$cfg" ] && npx --yes markdownlint-cli2 --config "$cfg" "docs/**/*.md" "README.md"
+cfg=""
+for c in .markdownlint.jsonc .markdownlint.json .markdownlint.yaml .markdownlint.yml; do
+  if [ -f "$c" ]; then cfg="$c"; break; fi
+done
+if [ -n "$cfg" ]; then npx --yes markdownlint-cli2 --config "$cfg" "docs/**/*.md" "README.md"; fi
 ```
 
 Wrap prose at the configured line length by hand. Keep a code span or a link on one line when
