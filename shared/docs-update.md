@@ -71,7 +71,14 @@ exit code) to make a sentence flow better. Precision first, voice second.
   ```
 
   Paths are repo-relative. `scripts/docs-audit.py` compares each page's last-commit time to
-  its sources' and flags the page when the code moved on without it.
+  its sources' and flags the page when the code moved on without it. A long anchor wraps
+  across lines like any other line (the audit reads multi-line anchors), because markdownlint
+  counts a comment's length too:
+
+  ```markdown
+  <!-- sources: src/app/gate.py, broker/app/broker.py, broker/app/lambda_handler.py,
+       scripts/request-app-token.sh -->
+  ```
 - **Redact.** Real tokens, keys, internal hostnames, customer names, personal emails, and
   production IPs never go into a published page. Use obvious placeholders
   (`<your-api-token>`, `api.example.com`). The audit script fails the run on credential-shaped
@@ -624,6 +631,21 @@ python3 "$DOCS_AUDIT" audit --root . --strict
 ```
 
 Fix every error-level finding. Justify any warning you leave in the report.
+
+**b2) markdownlint passes, when the repo has a config.** A docs workflow that lints before it
+builds fails on one over-long line, and then the Docs check is red on the default branch and on
+every pull request after it. Run what that workflow runs, against the repo's own config:
+
+```bash
+cfg=""
+for c in .markdownlint.jsonc .markdownlint.json .markdownlint.yaml .markdownlint.yml; do
+  if [ -f "$c" ]; then cfg="$c"; break; fi
+done
+if [ -n "$cfg" ]; then npx --yes markdownlint-cli2 --config "$cfg" "docs/**/*.md" "README.md"; fi
+```
+
+Wrap prose at the configured line length by hand. Keep a code span or a link on one line when
+you wrap: MkDocs does not match a code span across a line break and renders the backticks.
 
 **c) Examples actually run.** For each documented command, run it (or its `--help`) and diff
 the real behavior against the page. Prefer read-only invocations; never run a documented
