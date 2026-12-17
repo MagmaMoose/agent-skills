@@ -26,6 +26,34 @@ says so plainly when there is nothing to add. It carries a hidden machine-readab
 - **It does not review style, formatting, or lint.** MegaLinter already did. A finding that a
   linter would have caught is not additional, it is noise.
 
+## Section mode: filling the Security section of Nievah's review
+
+Nievah can give security a section of its own under its code review, and run this workflow to
+fill it. The invoking agent says so with **SECTION MODE** in its prompt. Then everything below
+about what to review, how to read Chargate's report and how to deduplicate (sections 0 to 4)
+holds, and where the result goes changes:
+
+- **Post nothing to GitHub.** No comment, no reply, no review, no edit. Write the section to
+  `.git/review-section.md` with the Write tool, starting at `## Security review`, in the shape of
+  §5a's body without its hidden marker, and leave out §5b's machine-readable block. Nievah puts it
+  into its review; §5c does not apply. (A section leg runs on a read-only token, so posting would
+  fail anyway.)
+- **Deduplicate against the code review too.** Nievah's code review sits above the section in the
+  same review. Anything it already raised is said; don't say it again.
+- **Answer what it handed you.** The code review may hand findings to this section. Confirm each
+  one as a finding of yours, or say in one line why it does not hold.
+- **The clean case is one line.** With nothing to add, the section is a single sentence, e.g.
+  "Nothing to add to Chargate's report; the riskiest change was the new `/export` route, and
+  it checks the tenant on every query.", followed by the coverage block collapsed in `<details>`.
+  A clean pull request keeps a short review, and the reader can still open what was checked.
+- **No Chargate on the repository.** When told Chargate does not run here, §0b to §0d do not
+  apply, the hard stop included: there is no report to be additional to, and the alternative is
+  no security review at all. Review the change against every check in section 1 on your own. Run
+  whichever of `gitleaks`, `semgrep` and `trivy` are installed, on the changed files only, and
+  fold real hits in as findings of yours. Open with "Chargate does not run on this repository"
+  instead of its counts, and say in the coverage block which tools ran and which were not
+  available. Never imply a scanner ran when it did not.
+
 ## Voice: write like a human
 
 These rules are binding on the comment body and on every finding you write into it. It should

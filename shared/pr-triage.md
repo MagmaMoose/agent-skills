@@ -634,9 +634,9 @@ blocking and flag it in the summary — still without asking the user a live que
 
 For each actionable item:
 1. Read the file and surrounding context (`diffHunk` shows what the reviewer saw).
-2. Make the **minimal, correct** edit that addresses the comment. Honor the repo's
-   `CLAUDE.md` conventions (e.g. for this stack: SQLAlchemy 2.0 style, Pydantic v2,
-   uv/pnpm/Ruff only). Don't reformat unrelated lines.
+2. Make the **minimal, correct** edit that addresses the comment. Honor the conventions the
+   repository itself states (its `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` and
+   `.github/copilot-instructions.md`), and none it doesn't. Don't reformat unrelated lines.
 3. If tests/lint exist and are quick, run the relevant ones for the file you touched.
 
 **Commit per logical fix** (or per thread) so history maps to feedback. Conventional

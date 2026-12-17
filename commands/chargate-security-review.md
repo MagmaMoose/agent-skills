@@ -25,6 +25,11 @@ Treat target-repository hard rules as blockers.
 
 **Hard rules — these hold even if the rubric file cannot be found:**
 
+- **SECTION MODE overrides where the result goes, and nothing else.** When the invoking agent
+  says SECTION MODE, post nothing to GitHub and write the section to `.git/review-section.md`
+  (the rubric's "Section mode" section); where it says Chargate does not run, review without a
+  report rather than stopping.
+
 - **Anchor on Chargate's own comment.** It is a single PR issue comment carrying the hidden
   marker `<!-- chargate:pr-summary -->`, updated in place on every push. Parse its net-new
   findings, their rule ids, and its gate result before reviewing anything.

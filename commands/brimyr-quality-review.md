@@ -27,6 +27,11 @@ Treat target-repository hard rules as blockers.
 
 **Hard rules — these hold even if the rubric file cannot be found:**
 
+- **SECTION MODE overrides where the result goes, and nothing else.** When the invoking agent
+  says SECTION MODE, post nothing to GitHub and write the section to `.git/review-section.md`
+  (the rubric's "Section mode" section); where it says Brimyr does not run, review without a
+  report rather than stopping.
+
 - **Brimyr gates on two numbers, and both are blind in the same direction.** Patch coverage says
   every changed line executed. It says nothing about whether anything was asserted. Review past
   it: assertion-free tests, tests pinned to the implementation, over-mocked tests that would pass
