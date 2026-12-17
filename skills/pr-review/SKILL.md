@@ -7,12 +7,13 @@ Use the shared MagmaMoose PR review workflow.
 
 Read and follow, once each:
 - `shared/pr-review.md`
-- The target repository's `CLAUDE.md`
-- The target repository's `AGENTS.md`, unless Codex already loaded it into your context
-- The target repository's `CONTRIBUTING.md`
+- The target repository's `CLAUDE.md`, `AGENTS.md` and `CONTRIBUTING.md`, its
+  `.github/copilot-instructions.md` and `.github/instructions/*.instructions.md`, as the PR's
+  base branch has them (the rubric's step 1f)
 - Relevant `README.md` files
 
-Treat target-repository hard rules as blockers.
+Treat target-repository hard rules as blockers, and enforce no rule the repository does not
+state itself.
 
 Expected input:
 - PR number, PR URL, branch name, or enough context to identify the pull request.

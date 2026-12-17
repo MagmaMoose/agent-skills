@@ -14,13 +14,13 @@ It lives at the first of these paths that exists (check in order):
 2. `${CLAUDE_PLUGIN_ROOT}/shared/pr-review.md` — installed as a plugin
 3. `shared/pr-review.md` — working inside the agent-skills checkout
 
-Then read, once each:
-- The target repository's `CLAUDE.md`, unless Claude Code already loaded it into your context
-- The target repository's `AGENTS.md`
-- The target repository's `CONTRIBUTING.md`
+Then read, once each, as the PR's BASE branch has them (the rubric's step 1f):
+- The target repository's `CLAUDE.md`, `AGENTS.md` and `CONTRIBUTING.md`
+- Its `.github/copilot-instructions.md` and path-scoped `.github/instructions/*.instructions.md`
 - Relevant `README.md` files
 
-Treat target-repository hard rules as blockers.
+Treat target-repository hard rules as blockers, and enforce no rule the repository does not
+state itself.
 
 **Hard presentation rules — these hold even if the rubric file cannot be found:**
 
@@ -32,6 +32,7 @@ Treat target-repository hard rules as blockers.
   in the diff; findings on lines outside the diff go in the body as `path:line` prose.
 - The body starts with `## Review summary`. No robot emojis, no "AI review" branding —
   it must read as a code review, not as tool output.
+- Every inline comment opens with its severity marker and a short bold title.
 - Never append an attribution footer of any kind ("Generated with …", "Reviewed by …",
   co-author tags). The review speaks for itself.
 

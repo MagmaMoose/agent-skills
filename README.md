@@ -34,6 +34,18 @@ Every workflow is named `{noun}-{verb}`: the thing it acts on, then what it does
 | Email writing | `/mm:email-write` | `email-write` |
 | Photo object removal | `/mm:photo-erase` | `photo-erase` |
 
+`pr-review` lands one consolidated review. It enforces the target repository's own rules and no
+one else's, read from the base branch so a pull request cannot rewrite the rules it is graded by:
+`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, and Copilot's `.github/copilot-instructions.md` and
+path-scoped `.github/instructions/*.instructions.md`, so a team moving from Copilot keeps its
+review rules. It checks the change against its linked issue (what was asked, what was done, what
+was added that nobody asked for). Each inline comment opens with a short bold title, a mistake
+repeated across files is one comment listing the others, and what was not reviewed sits in a
+collapsed Review scope block. A re-review answers the one before it: it resolves its own threads
+a later commit fixed, lists the ones still open instead of posting them again, and marks a new
+finding on an unchanged line as previously missed. When Nievah gives security or quality a
+section of its own, the review leaves that area to the section.
+
 `pr-purge` clears every open pull request in a GitHub organisation, so none is left to worry
 about: each ends merged, or closed with a reason, or open with the exact thing only the owner
 can do. It inventories them in one query and fixes the causes many PRs share before touching any
@@ -58,7 +70,9 @@ just scanned — for the things a scanner structurally cannot find. Chargate mat
 change. Anything Chargate already reported is suppressed as a duplicate, so what it posts is by construction
 the additive half: the finding with no rule id behind it. It replies to Chargate's own PR summary comment, in
 a comment carrying its own hidden marker so a re-run patches that comment instead of dribbling a second one,
-and it carries its findings in a machine-readable block that `pr-triage` reads.
+and it carries its findings in a machine-readable block that `pr-triage` reads. In section mode it posts
+nothing and writes the Security section of Nievah's review instead, one line when it has nothing to add, and
+on a repository without Chargate it reviews on its own rather than stopping.
 
 `brimyr-quality-review` does the same job after the Brimyr gate. Brimyr measures two things: whether the
 lines a PR changed are covered, and — optionally, report-only unless a threshold is set — how many net-new
@@ -67,7 +81,8 @@ assert anything, whether the change is one a maintainer would want to maintain, 
 findings the gate counted but blocked on none of are worth acting on here. Brimyr posts its consolidated
 comment only when the calling workflow asks it to, so the review degrades on purpose: it finds the gate
 comment by marker where there is one and posts its own standalone comment where there is not, and says which
-of the two happened rather than assuming.
+of the two happened rather than assuming. In section mode it writes the Quality section of Nievah's review
+instead of a comment, the same way the security review does.
 
 `docs-update` brings a repository's `./docs` (MkDocs) into agreement with the code. It does both
 halves of the job: fixing what the recent changes made wrong, and sweeping the whole codebase

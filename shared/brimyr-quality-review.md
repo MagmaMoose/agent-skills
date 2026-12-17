@@ -59,6 +59,30 @@ hidden marker `<!-- agent-skills:brimyr-quality-review -->`. Find the prior one 
 only `POST` when none exists. This is the same find-or-patch discipline Chargate uses for its own
 summary. Never dribble a second comment per run, and never leave two on a PR.
 
+## Section mode: filling the Quality section of Nievah's review
+
+Nievah can give test quality and code quality a section of their own under its code review, and
+run this workflow to fill it. The invoking agent says so with **SECTION MODE** in its prompt.
+Then what to review, how to read Brimyr and how to deduplicate (sections 0 to 6) holds, and the
+one-comment rules above and section 7's posting do not:
+
+- **Post nothing to GitHub.** No comment, no reply, no review, no edit. Write the section to
+  `.git/review-section.md` with the Write tool, starting at `## Quality review`, in the shape of
+  §7b's body without its hidden marker and without the machine-readable block. Nievah puts it
+  into its review. (A section leg runs on a read-only token, so posting would fail anyway.)
+- **Deduplicate against the code review too.** Nievah's code review sits above the section in the
+  same review; §6's dedup includes it. The code review may hand findings to this section: confirm
+  each one as yours, or say in one line why it does not hold.
+- **The clean case is one line.** With nothing to add, the section is a single sentence, e.g.
+  "Nothing to add to Brimyr's 96%; the four new tests assert behaviour and the error branch in
+  `pull.py` has its own case.", followed by what you checked collapsed in `<details>`.
+- **No Brimyr on the repository.** When told Brimyr does not run here, there is no comment,
+  check or output to read (§0b to §0e) and no coverage report to intersect (section 3), and that
+  is not a reason to stop. Review sections 1 and 2 on your own: test quality and code quality
+  past any number. Run the repository's own test command, scoped to what the change touches, if
+  it is quick and needs nothing you don't have, and use its result as evidence. Open with "Brimyr
+  does not run on this repository", and say what you ran and what you could not.
+
 ## Voice: write like a human
 
 Binding on the comment body and on every finding inside it. It should read as a senior engineer's
