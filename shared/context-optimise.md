@@ -251,13 +251,25 @@ find out; don't paste a generic list.
       "Read(./**/*.pem)",
       "Read(./**/secrets/**)"
     ],
-    "ask": ["Bash(git push:*)"]
+    "ask": [
+      "Bash(git push *--force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)",
+      "Bash(git push * +*)",
+      "Bash(git push *--delete*)",
+      "Bash(git push -d *)",
+      "Bash(git push * -d *)",
+      "Bash(git push * :*)",
+      "Bash(git push *--mirror*)"
+    ]
   }
 }
 ```
 
 - Tool names are capitalised: `Read`, `Bash`, `Edit`, `WebFetch`.
 - Precedence is `deny` > `ask` > `allow`, and the first matching rule wins.
+- Ask only before pushes that rewrite or delete remote history. A plain `git push` is routine,
+  and asking on every one trains people to approve without reading.
 - `.claude/settings.json` is checked in and shared with the team. Personal overrides belong in
   `.claude/settings.local.json`, which must be gitignored.
 - Deny secrets and credentials. Do **not** deny paths the repo's own tooling has to read, and do
