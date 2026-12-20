@@ -353,16 +353,19 @@ Use the context-optimise skill to set up the context stack in this repo.
 ```
 
 Every script is resolved by its workflow under `${CLAUDE_PLUGIN_ROOT}/scripts/`, `.claude/scripts/`,
-or `scripts/`, with a documented fallback when it isn't present. `build-review-payload.py` and
-`docs-audit.py` are stdlib-only Python 3. `photo-erase.py` is the one exception: image work needs
-NumPy, SciPy, Numba and Pillow, so it declares them inline (PEP 723) and runs with `uv run`, which
-fetches them into a throwaway environment and installs nothing.
+or `scripts/`, with a documented fallback when it isn't present. `build-review-payload.py`,
+`reply-to-threads.py` and `docs-audit.py` are stdlib-only Python 3. `photo-erase.py` is the one
+exception: image work needs NumPy, SciPy, Numba and Pillow, so it declares them inline (PEP 723)
+and runs with `uv run`, which fetches them into a throwaway environment and installs nothing.
 
 `scripts/build-review-payload.py` assembles and validates the single GitHub review payload
 for `pr-review`, so review bodies and inline comments are written as plain Markdown instead of
 hand-escaped JSON. It adds the one-line findings list under the bottom line and refuses an
 inline comment over 100 words of prose. `pr-review` falls back to a hand-written payload when
 it's missing.
+
+`scripts/reply-to-threads.py` posts `pr-triage`'s replies: once per review thread, never as a
+new thread, skipping threads that are gone, resolved or already answered.
 
 `scripts/docs-audit.py` does the mechanical half of `docs-update`: nav and page parity, broken
 relative links, dead heading anchors, source-anchor staleness (pages whose code moved on without
