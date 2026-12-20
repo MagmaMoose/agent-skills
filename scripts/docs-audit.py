@@ -17,6 +17,11 @@ fences     fenced code blocks with no language tag
 headings   pages with no H1, or with more than one H1
 voice      em-dashes and banned AI-tell phrases in published prose
 secrets    credential-shaped strings that must never reach a published page
+shape      pages over --max-page-kb (one job per page), and "will", "future
+           phase" or "planned for" outside roadmap.md, changelog.md and ADRs
+capability capability.json at the repo root: required keys, kebab-case ids,
+           a summary and excludes per capability, doc paths that exist, and
+           inputs that action.yml declares
 
 Usage
 -----
@@ -58,6 +63,16 @@ BANNED_PHRASES = [
 ]
 
 STUB_MARKERS = ("todo", "tbd", "fixme", "coming soon", "lorem ipsum", "xxx")
+
+# Plans belong on the roadmap page only. These read as a promise when they sit anywhere else.
+ASPIRATION_RE = re.compile(
+    r"\b(will (?:be|support|add|soon)|in a future (?:release|version|phase)|future phase|"
+    r"phase \d+ (?:work|will)|planned for|not yet implemented)\b",
+    re.IGNORECASE,
+)
+ROADMAP_PAGES = ("roadmap.md", "changelog.md")
+CAPABILITY_ID_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+CAPABILITY_KINDS = ("composite-action", "reusable-workflow", "cli", "service")
 
 PLACEHOLDER_HINTS = (
     "example", "placeholder", "your-", "your_", "<", "changeme", "change-me",
@@ -444,6 +459,97 @@ def check_body(page: Page, findings: list[Finding], stub_words: int) -> None:
                 break
 
 
+def check_shape(page: Page, findings: list[Finding], max_page_kb: int) -> None:
+    """One job per page, and plans only on the roadmap."""
+    size_kb = len(page.text.encode("utf-8")) / 1024
+    if max_page_kb and size_kb > max_page_kb:
+        findings.append(Finding("shape", "warn", page.rel, None,
+                                f"{size_kb:.0f} KB of Markdown; a page this size is usually "
+                                f"doing several jobs, split it by task (budget {max_page_kb} KB)"))
+    name = page.rel.rsplit("/", 1)[-1].lower()
+    if name in ROADMAP_PAGES or "/adr/" in f"/{page.rel}" or "/decisions/" in f"/{page.rel}":
+        return
+    for line_no, line in page.prose_lines:
+        m = ASPIRATION_RE.search(line)
+        if m:
+            findings.append(Finding("shape", "warn", page.rel, line_no,
+                                    f"aspirational \"{m.group(0)}\"; plans belong on "
+                                    f"roadmap.md, this page documents what the code does now"))
+
+
+def check_capability(root: Path, docs_dir: Path, findings: list[Finding]) -> None:
+    """Structural check of capability.json against the MagmaMoose schema (no network)."""
+    path = root / "capability.json"
+    if not path.exists():
+        return
+    rel = "capability.json"
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        findings.append(Finding("capability", "error", rel, exc.lineno, f"not valid JSON: {exc.msg}"))
+        return
+
+    def err(msg: str) -> None:
+        findings.append(Finding("capability", "error", rel, None, msg))
+
+    if not isinstance(doc, dict):
+        err("the declaration must be a JSON object")
+        return
+    for key in ("schema", "repo", "private", "capabilities"):
+        if key not in doc:
+            err(f"missing required key `{key}`")
+    if doc.get("schema", 1) != 1:
+        err("`schema` must be 1")
+    if "private" in doc and not isinstance(doc["private"], bool):
+        err("`private` must be a boolean")
+    action = doc.get("action") or {}
+    if action.get("kind") and action["kind"] not in CAPABILITY_KINDS:
+        err(f"`action.kind` must be one of {', '.join(CAPABILITY_KINDS)}")
+    action_inputs: set[str] | None = None
+    action_yml = next((root / n for n in ("action.yml", "action.yaml") if (root / n).exists()), None)
+    if action_yml:
+        action_inputs = set()
+        in_inputs = False
+        for line in action_yml.read_text(encoding="utf-8").splitlines():
+            if re.match(r"^inputs:\s*$", line):
+                in_inputs = True
+                continue
+            if in_inputs and re.match(r"^\S", line):
+                break
+            m = re.match(r"^  ([A-Za-z0-9_-]+):\s*$", line) if in_inputs else None
+            if m:
+                action_inputs.add(m.group(1))
+    caps = doc.get("capabilities")
+    if not isinstance(caps, list) or not caps:
+        err("`capabilities` must be a non-empty list")
+        return
+    seen: set[str] = set()
+    for i, cap in enumerate(caps):
+        where = f"capabilities[{i}]"
+        if not isinstance(cap, dict):
+            err(f"{where} must be an object")
+            continue
+        cid = cap.get("id", "")
+        if not CAPABILITY_ID_RE.match(str(cid)):
+            err(f"{where}.id `{cid}` must be kebab-case")
+        if cid in seen:
+            err(f"{where}.id `{cid}` is declared twice")
+        seen.add(cid)
+        if not cap.get("summary"):
+            err(f"{where} (`{cid}`) has no summary")
+        if not cap.get("excludes"):
+            findings.append(Finding("capability", "warn", rel, None,
+                                    f"`{cid}` declares no excludes; it will be returned for "
+                                    f"cases it can't serve"))
+        doc_path = cap.get("doc")
+        if doc_path and not (root / doc_path).exists():
+            err(f"`{cid}` doc `{doc_path}` does not exist")
+        if action_inputs is not None:
+            for name in cap.get("inputs") or []:
+                if name not in action_inputs:
+                    err(f"`{cid}` names input `{name}`, which {action_yml.name} doesn't declare")
+
+
 def check_secrets(page: Page, findings: list[Finding]) -> None:
     for idx, line in enumerate(page.lines, start=page.offset + 1):
         low = line.lower()
@@ -503,8 +609,11 @@ def run_audit(args: argparse.Namespace) -> int:
         check_links(page, docs_dir, pages, findings)
         check_body(page, findings, args.stub_words)
         check_secrets(page, findings)
+        check_shape(page, findings, args.max_page_kb)
         if not args.no_git:
             check_sources(page, root, findings, have_git)
+
+    check_capability(root, docs_dir, findings)
 
     order = {"error": 0, "warn": 1, "info": 2}
     findings.sort(key=lambda f: (order[f.level], f.check, f.path, f.line or 0))
@@ -559,6 +668,9 @@ def main(argv: list[str] | None = None) -> int:
                        help="docs directory; overrides docs_dir from the config")
     audit.add_argument("--stub-words", type=int, default=60,
                        help="pages under this word count are flagged as stubs (default: 60)")
+    audit.add_argument("--max-page-kb", type=int, default=15,
+                       help="warn on pages larger than this many KB of Markdown; 0 disables "
+                            "(default: 15)")
     audit.add_argument("--json", action="store_true", help="emit JSON on stdout")
     audit.add_argument("--output", default=None, help="write the JSON report to this path")
     audit.add_argument("--quiet", action="store_true", help="hide info-level findings")
