@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
-import subprocess
+import subprocess  # nosec B404 - only ever runs the fixed `gh` argv below, never a shell
 import sys
 from pathlib import Path
 from typing import Any
@@ -47,7 +47,7 @@ def _same(a: str, b: str) -> bool:
 
 
 def plan(replies: list[dict[str, Any]], threads: dict[str, dict[str, Any]], limit: int) -> list:
-    """``(reply, action, reason)`` for each reply, where ``action`` is ``post`` or ``skip``."""
+    """``(reply, action, reason)`` for each reply, where ``action`` is ``post``, ``resolve`` or ``skip``."""
     out: list[tuple[dict[str, Any], str, str]] = []
     answered: set[str] = set()
     for reply in replies:
@@ -63,7 +63,12 @@ def plan(replies: list[dict[str, Any]], threads: dict[str, dict[str, Any]], limi
         elif thread_id in answered:
             out.append((reply, "skip", "this run already replies to the thread"))
         elif any(_same(body, c["body"]) for c in thread["comments"]["nodes"]):
-            out.append((reply, "skip", "the thread already holds this reply"))
+            if reply.get("resolve", True):
+                # An earlier run posted the reply but failed to resolve: finish that, don't repost.
+                answered.add(thread_id)
+                out.append((reply, "resolve", "the thread already holds this reply"))
+            else:
+                out.append((reply, "skip", "the thread already holds this reply"))
         elif len(answered) >= limit:
             out.append((reply, "skip", f"over the limit of {limit} replies a run"))
         else:
@@ -77,7 +82,7 @@ def _gh(query: str, **variables: Any) -> dict[str, Any]:
     for name, value in variables.items():
         if value is not None:
             args += ["-F" if isinstance(value, int) else "-f", f"{name}={value}"]
-    done = subprocess.run(args, capture_output=True, text=True, check=False)
+    done = subprocess.run(args, capture_output=True, text=True, check=False)  # nosec B603 - fixed argv, no shell; values are passed as data
     if done.returncode != 0:
         raise RuntimeError(done.stderr.strip() or done.stdout.strip())
     return json.loads(done.stdout)
@@ -109,22 +114,28 @@ def main(argv: list[str]) -> int:
         if not isinstance(replies, list):
             raise ValueError("the replies file must hold a JSON array")
         decisions = plan(replies, _threads(owner, repo, args.pr), args.max)
-        for reply, action, reason in decisions:
-            thread_id = reply.get("thread_id")
-            if action == "skip":
-                print(f"skipped {thread_id}: {reason}")
-                continue
-            if args.dry_run:
-                print(f"would reply to {thread_id}")
-                continue
-            url = _gh(_REPLY, threadId=thread_id, body=reply["body"])
-            print(f"replied {url['data']['addPullRequestReviewThreadReply']['comment']['url']}")
-            if reply.get("resolve", True):
-                _gh(_RESOLVE, threadId=thread_id)
     except Exception as exc:  # noqa: BLE001
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    return 0
+    failed = 0
+    for reply, action, reason in decisions:
+        thread_id = reply.get("thread_id")
+        if action == "skip":
+            print(f"skipped {thread_id}: {reason}")
+            continue
+        if args.dry_run:
+            print(f"would {action} {thread_id}")
+            continue
+        try:
+            if action == "post":
+                url = _gh(_REPLY, threadId=thread_id, body=reply["body"])
+                print(f"replied {url['data']['addPullRequestReviewThreadReply']['comment']['url']}")
+            if reply.get("resolve", True):
+                _gh(_RESOLVE, threadId=thread_id)
+        except Exception as exc:  # noqa: BLE001
+            failed += 1
+            print(f"failed {thread_id}: {exc}", file=sys.stderr)
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
