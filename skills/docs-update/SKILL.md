@@ -32,15 +32,33 @@ Every run does both halves:
 2. **Gaps** — what the codebase exposes that no page mentions. Found by sweeping the code, not by
    reading the diff.
 
-The 30-surface checklist in `shared/docs-update.md` (section 2a) is the sweep. Every row gets a
+The 32-surface checklist in `shared/docs-update.md` (section 2a) is the sweep. Every row gets a
 status: `current`, `updated`, `created`, `gap` (with a reason), or `n/a` (with a reason). "I
 didn't look" is not a status, and a row omitted from the report is a silent gap.
+
+## CRITICAL: complete is not enough, the docs must explain
+
+The third failure mode, after drift and gaps, is reference that's complete and still doesn't
+tell a newcomer what the tool is for. Every run also:
+
+- Holds `docs/index.md` to the landing contract (rubric 5a): the problem in one or two plain
+  sentences, who it's for, a 60-second example with real config and the output you'll see, then
+  where to go next. History, migrations, phase status and rationale move to their own pages.
+- Keeps one job per page (split anything over ~15 KB), defines insider terms on first use, and
+  gives every primary use case a worked end-to-end example.
+- Allows the "why" from ADRs and design docs, linked and labelled as explanation. Plans, phases
+  and "will" appear only on `roadmap.md`.
+- Writes integration pages for suite members (rubric 5b): `docs/integrations/<sibling>.md` for
+  every sibling tool this one touches, directly or indirectly, mirroring the sibling's page.
+- Maintains `capability.json` for a house tool (rubric 5c), `excludes` first.
+- Runs the stranger test (rubric 11g). A wrong answer is a blocker, not a note.
 
 ## Evidence discipline
 
 - Every documented flag, default, env var, endpoint, status code, permission, and limit was read
   from the source during this run. No exceptions.
-- Never invent a feature, extrapolate a default, or document intended behavior.
+- Never invent a feature, extrapolate a default, or document intended behavior. The "why" may
+  come from ADRs, design docs and the README, linked; a motive nobody wrote down may not.
 - Copy exact strings: command names, flag spellings, env var names, and error text are
   character-for-character from the code.
 - When something can't be determined, say so on the page or leave it out and list it as a gap.
@@ -79,7 +97,7 @@ and never an attribution footer of any kind.
    and the honest change window (every code commit since `./docs` was last touched).
 2. **Inventory the change** — classify each changed file by which reader it affects, and catch
    internal refactors that invalidate paths or symbol names named in existing pages.
-3. **Sweep every surface** — the 30-row checklist, using the discovery recipes in the rubric.
+3. **Sweep every surface** — the 32-row checklist, using the discovery recipes in the rubric.
 4. **Inventory the existing docs** — page list, per-page staleness ranking, plus `docs-audit.py`
    for orphans, broken links, dead anchors, stale source anchors, stubs, and leaked credentials.
 5. **Build the coverage matrix** — surface, where it lives in code, where it's documented, status.

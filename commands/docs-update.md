@@ -31,8 +31,19 @@ say so if it isn't there.
 **Hard rules — these hold even if the rubric file cannot be found:**
 
 - **Sweep the whole codebase, not just the diff.** The diff tells you what's newly wrong; the
-  sweep tells you what was never documented. Walk the 30-surface checklist and give every row a
+  sweep tells you what was never documented. Walk the 32-surface checklist and give every row a
   status. Report `gap` and `n/a` rows with a reason. Never skip a row silently.
+- **Explain first.** `docs/index.md` opens with the problem in plain words, who it's for, a
+  60-second example with real config and what you'll see, then where to go next. History,
+  migrations and rationale move off it; "will", "phase" and "future" live only on
+  `roadmap.md`. One job per page; split a page over ~15 KB. Define every insider term on first
+  use or link the glossary. Run the stranger test (rubric 11g); a miss is a blocker.
+- **Integration pages for suite members.** One `docs/integrations/<sibling>.md` per sibling
+  tool this repo touches, directly or indirectly, with the exact contract from both repos' code
+  and a link to the sibling's counterpart page. Never edit the sibling from this run.
+- **Declare capabilities.** A house tool (consumed by other repos) keeps `capability.json` at
+  the root, valid against `https://mcp.magmamoose.com/schema/capability.schema.json`, with
+  `excludes` on every capability.
 - **Document only what the code does.** Every flag, default, env var, endpoint, status code, and
   limit is read from the source in this run. No invented features, no aspirational behavior, no
   guessed defaults.

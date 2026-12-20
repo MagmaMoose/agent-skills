@@ -10,16 +10,21 @@ code **as it exists right now**, and leaving it **complete**. Complete means: ev
 surface the repo exposes is documented somewhere, every documented claim is traceable to code,
 every page is reachable from the nav, every example runs, and the site builds clean.
 
-Two failure modes, in priority order:
+Three failure modes, in priority order:
 
-1. **Silent drift** — a page that describes last month's behavior. Worse than no page, because
+1. **Silent drift**: a page that describes last month's behavior. Worse than no page, because
    the reader trusts it.
-2. **Silent gaps** — a real surface (a flag, an env var, an endpoint, a failure mode, a required
+2. **Silent gaps**: a real surface (a flag, an env var, an endpoint, a failure mode, a required
    permission) that no page mentions, and nobody knows it's missing.
+3. **Complete but unexplained**: every flag is documented, and a newcomer still can't say what
+   the thing is for, who it's for, or how to get a first win. Reference without a story. This
+   is what an evidence-only sweep produces when nothing pushes back, so section 5a pushes back
+   and section 11g tests it.
 
 The deliverable is not "I updated the pages the diff touched". It's a docs tree a competent
-stranger could use to install, configure, run, operate, extend, and debug this system without
-reading the source, plus an explicit report of everything you could not cover and why.
+stranger could use to understand, install, configure, run, operate, extend, and debug this
+system without reading the source, plus an explicit report of everything you could not cover
+and why.
 
 ## Voice: write like a human
 
@@ -55,6 +60,14 @@ exit code) to make a sentence flow better. Precision first, voice second.
   or it doesn't go on the page.
 - **Never invent, never extrapolate, never aspire.** No "should", no "will support", no
   documenting the obvious-next-feature. If the code doesn't do it, the docs don't say it.
+  Planned work, phases and "future" belong on one page only, `roadmap.md` (or the repo's
+  existing equivalent), and nowhere else: not the landing page, not a guide, not a reference
+  table.
+- **The "why" may come from decision records.** What problem the tool solves, who it's for, and
+  why it's built this way rarely live in code. Take them from the repo's ADRs, design docs,
+  `README.md` and accepted PR bodies, link the source, and put them on explanation pages (or
+  the landing page's problem statement). That's evidence too. What you may not do is invent a
+  motive nobody wrote down.
 - **Defaults come from the code, not from the framework's defaults.** Read the actual value.
 - **When you can't determine something, say so on the page** ("the retry budget is set by the
   platform and isn't configurable here") or leave it out and list it as a gap in the report.
@@ -213,6 +226,8 @@ report. Nothing gets skipped silently.
 | 28 | Known limitations | What it can't do today, and the workaround if there is one. |
 | 29 | License & third-party notices | What the license permits, and what's vendored. |
 | 30 | Changelog | What changed per release, in reader-facing terms. |
+| 31 | Suite fit / integrations | Which sibling tools does this one feed or consume, and how do I wire them together? (5b) |
+| 32 | Capability declaration | Can an agent find this tool by the job it does, and see where it stops? (5c) |
 
 ### 2b. Discovery recipes
 
@@ -370,9 +385,10 @@ it goes in the final report.
 | CLI | `src/cli/*.py` | `reference/cli.md` | stale: `--dry-run` undocumented |
 | Webhooks | `src/webhooks/` | nowhere | **gap: page created** |
 | Runbooks | n/a | n/a | n/a: library, nothing to operate |
+| Landing contract | n/a | `index.md` | updated: problem and example moved above history |
 
 Status is one of: `current` (verified, no change needed), `updated`, `created`, `gap` (real,
-not covered this run, with a reason), or `n/a` (with a reason). Every one of the 30 rows in
+not covered this run, with a reason), or `n/a` (with a reason). Every one of the 32 rows in
 section 2a gets a verdict. "I didn't look" is not a verdict.
 
 Work the gaps in this order: **wrong** beats **missing** beats **thin**. A page that lies to
@@ -381,6 +397,8 @@ the reader is the first thing you fix.
 ---
 
 ## 5. Documentation architecture
+
+Read section 5a before choosing a tree: it decides what the first pages say.
 
 Organize by what the reader is trying to do (the Diátaxis split), not by how the code is
 packaged. Four modes, and never mix them on one page:
@@ -394,7 +412,7 @@ The canonical tree. Include what applies, skip what doesn't, and say which you s
 
 ```text
 docs/
-├── index.md                     # what it is, who it's for, non-goals, 60-second value
+├── index.md                     # the landing contract (5a): problem, audience, example, next
 ├── getting-started/
 │   ├── prerequisites.md         # versions, accounts, tools, hardware
 │   ├── installation.md          # every install path that actually works
@@ -422,21 +440,117 @@ docs/
 ├── contributing/
 │   ├── development.md           # local setup, tests, lint, build
 │   └── releasing.md             # version policy, release process
+├── integrations/                # one page per sibling tool this one works with (5b)
+│   ├── index.md                 # where this tool sits in the suite, with a diagram
+│   └── <sibling>.md
 ├── security.md                  # posture, secret handling, vulnerability reporting
 ├── faq.md
 ├── glossary.md
+├── roadmap.md                   # the only page allowed to say "will", "phase" or "future"
 └── changelog.md                 # or a link to GitHub Releases
 ```
 
 Rules that hold whatever the tree looks like:
 
-- **One page per job.** If a page answers two unrelated questions, split it.
+- **One page per job.** If a page answers two unrelated questions, split it. A how-to holds
+  the steps and links to the "why"; the rationale lives on an explanation or architecture page.
+  A page over about 15 KB of Markdown is almost always doing two or three jobs: split it by
+  task (the audit warns at `--max-page-kb`, default 15).
+- **Define a term on first use, or link the glossary.** Every page assumes a reader who arrived
+  from a search engine. "Net-new", "finding bus", "gate", "overlay promotion" mean nothing to
+  them until you say what they mean. Terms shared by several repos in a suite go in the suite
+  glossary and are linked, not redefined.
 - **Every page is reachable from the nav.** No orphans, ever.
 - **Cross-link forward and back.** A guide links to the reference entries it uses; a reference
   entry links to the guide that shows it in context. Aim for at least two outbound links per
   page and no page with zero inbound links.
 - **Don't duplicate.** State a fact once, link to it everywhere else. Duplicated facts drift.
 - **Depth over breadth.** Ten thorough pages beat forty stubs. A stub is a broken promise.
+
+### 5a. Explain first: the landing contract
+
+`docs/index.md` is the page most readers see and the one an agent reads first. It follows this
+order, and nothing else comes before item 4:
+
+1. **The problem**, in one or two plain sentences, in the reader's terms. Not the
+   implementation ("a composite action that wraps X"), the job ("your pull requests merge with
+   untested lines in them, and nobody notices").
+2. **Who it's for** and when you'd reach for it, plus one line on what it deliberately doesn't
+   do.
+3. **A 60-second example**: the real minimum config (a workflow snippet, a values file, a
+   command), copied from the code's actual inputs, and what you'll see when it runs (a PR
+   comment, a check result, an issue).
+4. **Where to go next**: quickstart, the two or three most common guides, the reference, and
+   the integrations page.
+
+Lineage, migrations, "v2 re-platform" notes, phase status and design rationale don't go on the
+landing page. Move them: rationale to `architecture/` or an explanation page, history to the
+changelog, plans to `roadmap.md`. Moving correct human prose to the right page isn't a rewrite;
+section 8's "preserve human prose" protects the words, not their location.
+
+**Every primary use case gets a worked example end to end**, copy-pasteable, with the expected
+output, on a tutorial or how-to page. "Primary" means the reasons the README or the landing page
+gives for using the tool. A use case with only reference coverage is a `gap` in the matrix.
+
+### 5b. Integration pages (when the repo belongs to a suite)
+
+A tool that's one of a family (every MagmaMoose house tool is) gets an `integrations/` section
+that tells the reader how it fits with the rest. The suite is the reason to adopt more than one
+tool, and no single repo's reference says it.
+
+- **`integrations/index.md`**: where this tool sits in the pipeline, with one Mermaid
+  `flowchart` showing which sibling feeds it and which it feeds, each edge labelled with what
+  crosses it (a check result, a PR, a label, an issue marker, an image tag, a webhook). Link
+  the suite hub page when the org has one.
+- **`integrations/<sibling>.md`, one per sibling it touches, directly or indirectly**: what
+  crosses the boundary in each direction, the exact contract (inputs, outputs, labels,
+  markers, env vars, check names, file paths, copied character for character from both repos'
+  code), how to wire the two together with a runnable snippet, what each side does when the
+  other is absent or fails, and a link to the counterpart page in the sibling's docs
+  (`https://docs.<org-domain>/<sibling>/integrations/<this-repo>/` for MagmaMoose).
+- **Indirect links count.** If A never calls B but A's output is B's input through a third
+  tool or a shared store (a DefectDojo product, an issue label, a registry tag), document the
+  path and name the middle hop.
+- **Mirror rule.** The two pages on one boundary describe the same contract from opposite
+  sides. Read the sibling's code and its counterpart page in this run; when they disagree,
+  the code wins, you fix your side, and you list the sibling's page as a follow-up with the
+  exact sentence that's wrong. Never edit the sibling repo from this run.
+- **Evidence still applies.** A boundary you can't trace in either repo's code doesn't get a
+  page; it goes in the report as "no integration found", which is a useful answer.
+
+To find the siblings, list the org's other tool repos (the README, the docs MCP's
+`list_docs`/`list_capabilities`, or `gh api orgs/<org>/repos`) and grep this repo for each
+sibling's name, action ref, image name, label and marker. Then grep each sibling for this
+repo's.
+
+### 5c. Capability declaration (`capability.json`)
+
+A house tool, meaning a repository other repos consume (a GitHub Action, a reusable workflow, a
+CLI, a service), declares what it does in `capability.json` at the repo root. The MagmaMoose
+docs deploy publishes it to the docs MCP's capability registry, and `find_capability` uses it
+to tell an agent which tool already does a job, how to consume it, and when the answer is
+"none of them, file a feature request". A repo that isn't consumed by others gets no file;
+absent is the normal case.
+
+Write it to the schema at `https://mcp.magmamoose.com/schema/capability.schema.json`
+(`schema: 1`, `repo`, `private`, `capabilities[]` with `id`, `summary`, and optionally
+`ecosystems`, `inputs`, `excludes`, `doc`; top level `file_issues_at` and `action.uses` /
+`action.kind`). The deploy stamps `commit` and `generated` and recomputes `private` from the
+repository's visibility, so don't hand-maintain those beyond a correct value.
+
+- **One capability per thing a consumer would ask for**, named like the need
+  (`patch-coverage`, `container-image-build`), not like the module.
+- **`excludes` first.** Where each capability stops, in the consumer's words, with the issue
+  number when the gap is filed. A capability with no `excludes` is returned for cases it can't
+  serve, and the symptom is a check that passes having measured nothing.
+- **`inputs` are the action's real input names**, copied from `action.yml` or the workflow's
+  `on.workflow_call.inputs`.
+- **`doc` points at the page that documents the capability**, repo-relative.
+- **`action.uses` is the ref consumers should write**, at the current release tag.
+- Every claim follows the evidence rules. Keep it in sync on every run, like a reference page:
+  a removed input or a new exclusion changes the file in the same PR.
+
+Mark the declaration as surface 32 in the coverage matrix.
 
 ---
 
@@ -521,7 +635,8 @@ Order of work: fix wrong pages, then fill gaps, then deepen thin pages, then pol
 - **Edit surgically.** Change the sentences that are wrong. Don't rewrite a page a human wrote
   just to restyle it. Big cosmetic diffs bury the real change and lose the author's voice.
 - **Preserve human prose.** If an existing explanation is correct, keep it, even if you'd have
-  phrased it differently.
+  phrased it differently. Preserving it doesn't mean leaving it where it is: rationale sitting
+  in a how-to or history on the landing page moves to the page whose job it is (5a).
 - **Lead with the answer.** The reader is looking for the command. Put it near the top.
 - **Tables for anything enumerable.** Config keys, flags, status codes, roles, limits. Prose
   hides items; tables let a reader confirm coverage at a glance.
@@ -681,6 +796,28 @@ that added a URL, a hostname, or an ID.
 
 **f) Links out to other repos and vendor docs resolve.** Spot-check the ones you added.
 
+**g) The stranger test.** Start a fresh context (a subagent, or a clean pass where you set aside
+everything you read) that sees only `docs/index.md` and the quickstart, and have it answer three
+questions in its own words:
+
+1. What problem does this solve?
+2. Who is it for?
+3. What's the shortest path to a first success, and what will I see when it works?
+
+Compare the answers with the code and the README. A wrong or missing answer is a **blocker**:
+fix the landing page and rerun the test. It isn't a note for the report. Quote the three
+answers in the report.
+
+**h) The capability declaration validates**, when the repo has one. Check it against the schema
+(`check-jsonschema --schemafile https://mcp.magmamoose.com/schema/capability.schema.json
+capability.json`, or `uvx check-jsonschema ...`), and confirm every `inputs` name exists in
+`action.yml` and every `doc` path exists. The docs deploy refuses an invalid declaration, so a
+bad file turns the Docs check red. The audit script runs the structural part of this check.
+
+**i) Integration pages mirror.** For each `integrations/<sibling>.md`, open the sibling's
+counterpart page (its repo or its published site) and confirm both describe the same contract.
+List every mismatch in the report with the sibling's sentence that's wrong.
+
 ---
 
 ## 12. Deletions, moves, and deprecations
@@ -743,7 +880,7 @@ End with a report that makes coverage auditable. No silent truncation, ever.
 
 1. **What changed, and why.** Per page: created / updated / deleted, and the code change or gap
    that drove it. Keep it to a line each.
-2. **The coverage matrix** from section 4, all 30 surfaces, each with a status and a reason for
+2. **The coverage matrix** from section 4, all 32 surfaces, each with a status and a reason for
    every `gap` and `n/a`. This is the centrepiece: it's what proves the sweep happened.
 3. **Verification results.** The `mkdocs build --strict` outcome (warnings quoted verbatim), the
    audit script's counts, which examples you ran versus reasoned about, and anything you
@@ -751,10 +888,12 @@ End with a report that makes coverage auditable. No silent truncation, ever.
    command).
 4. **Assumptions.** Every place the code was ambiguous and you made a judgment call, so a human
    can correct it.
-5. **Gaps and follow-ups**, ordered by reader impact. Include what you'd document next and what
+5. **The stranger test** answers (11g), the capability declaration's status (created, updated,
+   or why the repo isn't a house tool), and the integration mirror mismatches (11i).
+6. **Gaps and follow-ups**, ordered by reader impact. Include what you'd document next and what
    needs a human (a product decision, a diagram of a system you can't see, an internal runbook).
-6. **The nav diff**, so the structure change is reviewable at a glance.
-7. **State plainly that nothing was committed** and that the working tree is dirty for review.
+7. **The nav diff**, so the structure change is reviewable at a glance.
+8. **State plainly that nothing was committed** and that the working tree is dirty for review.
 
 Then stop. Don't commit, don't push, don't open a PR unless you were asked to.
 

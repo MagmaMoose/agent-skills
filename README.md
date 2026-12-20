@@ -86,9 +86,13 @@ instead of a comment, the same way the security review does.
 
 `docs-update` brings a repository's `./docs` (MkDocs) into agreement with the code. It does both
 halves of the job: fixing what the recent changes made wrong, and sweeping the whole codebase
-against a 30-surface checklist so gaps that were never documented stop being invisible. Every
-run ends with a coverage matrix that gives each surface a status, so "we didn't look there" can't
-hide.
+against a 32-surface checklist so gaps that were never documented stop being invisible. It also
+holds the pages to an explain-first bar: a landing page that says what problem the tool solves,
+who it's for and what a first run looks like, one job per page, and a stranger test that fails
+the run when a fresh reader can't answer those three questions. For a suite member it writes
+integration pages, one per sibling tool, and for a house tool it keeps `capability.json`, the
+declaration the MagmaMoose docs MCP's `find_capability` answers from. Every run ends with a
+coverage matrix that gives each surface a status, so "we didn't look there" can't hide.
 
 `docs-anonymise` is the human half of
 [docs-distributor](https://github.com/MagmaMoose/docs-distributor), which publishes private
