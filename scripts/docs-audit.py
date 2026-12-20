@@ -503,6 +503,9 @@ def check_capability(root: Path, docs_dir: Path, findings: list[Finding]) -> Non
     if "private" in doc and not isinstance(doc["private"], bool):
         err("`private` must be a boolean")
     action = doc.get("action") or {}
+    if not isinstance(action, dict):
+        err("`action` must be an object")
+        action = {}
     if action.get("kind") and action["kind"] not in CAPABILITY_KINDS:
         err(f"`action.kind` must be one of {', '.join(CAPABILITY_KINDS)}")
     action_inputs: set[str] | None = None
@@ -530,8 +533,9 @@ def check_capability(root: Path, docs_dir: Path, findings: list[Finding]) -> Non
             err(f"{where} must be an object")
             continue
         cid = cap.get("id", "")
-        if not CAPABILITY_ID_RE.match(str(cid)):
-            err(f"{where}.id `{cid}` must be kebab-case")
+        if not isinstance(cid, str) or not CAPABILITY_ID_RE.match(cid):
+            err(f"{where}.id `{cid}` must be a kebab-case string")
+            cid = str(cid)
         if cid in seen:
             err(f"{where}.id `{cid}` is declared twice")
         seen.add(cid)
@@ -542,8 +546,16 @@ def check_capability(root: Path, docs_dir: Path, findings: list[Finding]) -> Non
                                     f"`{cid}` declares no excludes; it will be returned for "
                                     f"cases it can't serve"))
         doc_path = cap.get("doc")
-        if doc_path and not (root / doc_path).exists():
+        if isinstance(doc_path, str) and doc_path and not (root / doc_path).exists():
             err(f"`{cid}` doc `{doc_path}` does not exist")
+        for key in ("inputs", "excludes", "ecosystems"):
+            value = cap.get(key)
+            if value is not None and (not isinstance(value, list)
+                                      or not all(isinstance(v, str) for v in value)):
+                err(f"`{cid}` {key} must be a list of strings")
+                cap = {**cap, key: []}
+        if doc_path is not None and not isinstance(doc_path, str):
+            err(f"`{cid}` doc must be a string")
         if action_inputs is not None:
             for name in cap.get("inputs") or []:
                 if name not in action_inputs:
