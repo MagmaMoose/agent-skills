@@ -390,7 +390,9 @@ read its hunk headers `@@ -old,+new @@` and classify each line:
 - **Multi-line span** → include `"start_line"` + `"start_side"` **and** `"line"` + `"side"`,
   with `start_line` ≤ `line`, both on lines inside the diff.
 - **A line that is NOT in any hunk** (untouched code, a whole-file or architectural concern,
-  or a "this should have changed too but didn't" point) **cannot take an inline comment** —
+  or a "this should have changed too but didn't" point, such as a documentation, index,
+  registry, changelog or generated snapshot/contract update, even when a diff line triggered
+  it) **cannot take an inline comment** —
   put it in the review **body** instead, citing `path:line` in prose so it's still precise.
 
 **A concrete fix belongs on a diff line, not in the body.** Before concluding a finding is
@@ -404,13 +406,8 @@ comment rides 504 and spells out the fix. If the exact line to change is out of 
 one-click `suggestion` can't apply to it: say so and give the exact replacement to paste. The
 body is only for findings with NO anchorable line: a whole-file or architectural concern, a
 cross-file test-coverage gap, or a "this should have changed too but didn't" point. Every
-anchorable finding goes inline, and a should-fix in particular must never be demoted to the
-body while a lower-severity nit rides inline.
-
-A finding is anchorable only when its fix lands on a diff line. When the fix is in a file the
-diff leaves alone (documentation, an index, a registry, a changelog, a generated snapshot or
-contract), it's a "should have changed too" point and goes in the body, even though a diff
-line triggered it: an inline comment there sits on a line nobody needs to change.
+anchorable finding goes inline, and, except for the files-the-diff-leaves-alone case above, a should-fix must never be
+demoted to the body while a lower-severity nit rides inline.
 
 When the fix is small and unambiguous, make the inline comment a GitHub suggestion so the
 author can apply it in one click:
