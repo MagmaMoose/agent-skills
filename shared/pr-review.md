@@ -363,6 +363,13 @@ hardening as a should-fix. If relabeling leaves no ⛔ and no 🟡, the verdict 
 the policy above — that's the honest call for a mergeable PR, so don't inflate a nit to avoid
 it. A 🟡 must name either a failure reachable today or missing coverage for non-trivial logic.
 
+**Try to refute each finding before you keep it.** For every ⛔ and 🟡, look once for why it
+might be wrong: a guard or validation upstream, a caller that never passes that input, a test
+that pins the behaviour, or a design the repository states. If you find one, drop the finding
+or make it a 💬 nit. Keep it only when you can name the input or sequence that hits it and the
+wrong result it produces. A finding the author leaves unchanged costs their attention and
+the review's credibility, so a short list of findings that hold beats a long one.
+
 **Verdict** (from the policy at the top):
 - own PR → **`COMMENT`** always (blockers go under `### ⛔ Blocking` in the body).
 - not own PR, ≥1 **⛔ blocking** finding → **`REQUEST_CHANGES`**.
@@ -399,6 +406,11 @@ body is only for findings with NO anchorable line: a whole-file or architectural
 cross-file test-coverage gap, or a "this should have changed too but didn't" point. Every
 anchorable finding goes inline, and a should-fix in particular must never be demoted to the
 body while a lower-severity nit rides inline.
+
+A finding is anchorable only when its fix lands on a diff line. When the fix is in a file the
+diff leaves alone (documentation, an index, a registry, a changelog, a generated snapshot or
+contract), it's a "should have changed too" point and goes in the body, even though a diff
+line triggered it: an inline comment there sits on a line nobody needs to change.
 
 When the fix is small and unambiguous, make the inline comment a GitHub suggestion so the
 author can apply it in one click:
