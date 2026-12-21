@@ -508,6 +508,11 @@ when you ran nothing.
 | --- | --- |
 | `<path>`<, `<related path>`> | <one line> |
 
+~~~mermaid
+sequenceDiagram
+  <Only when the change alters a flow between three or more components; see below.>
+~~~
+
 </details>
 
 <details>
@@ -560,6 +565,13 @@ low for docs, tests and isolated changes; medium otherwise.
 **Walkthrough** only when the pull request changes three or more files, and only on a first
 review. One row per group of related files (a module with its test, a manifest with its
 overlay), ten rows at most, each saying what changed, not whether it is good.
+
+**The diagram** under the table only when the change adds or reorders how a request, event or
+job moves between three or more components (a webhook to a queue to a worker, a service calling
+another through a gateway). A `sequenceDiagram` of the flow after the change, as the code has
+it, never as the description claims it: at most eight participants and twelve messages, each
+message a few words. Leave the whole block out for anything else: a diagram of one function or
+of unchanged code is noise.
 
 **Prompt for AI agents** only when there is a ⛔ or 🟡 finding. It restates those findings for a
 coding agent working on the pull request's branch: imperative, `path:line`, the exact change

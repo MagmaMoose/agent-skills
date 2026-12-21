@@ -45,7 +45,8 @@ bottom line. Each blocking or should-fix finding is kept only after the review h
 it. Each inline comment opens with a short bold title and stays under 100 words, a mistake repeated
 across files is one comment listing the others, and what was not reviewed sits in a collapsed
 Review scope block of four lines at most, with the merge risk. A collapsed walkthrough says what
-changed per group of files, and a collapsed prompt restates the findings for a coding agent to fix
+changed per group of files, with a Mermaid sequence diagram when the change reroutes a flow between
+three or more components, and a collapsed prompt restates the findings for a coding agent to fix
 on the branch. Other reviewers' open threads get one line each saying whether the review agrees. A
 re-review answers the one before it as a delta: it resolves its own threads a later commit fixed,
 lists the ones still open instead of posting them again, and marks a new finding on an unchanged
