@@ -159,7 +159,8 @@
       "path": "tests/",
       "purpose": "pytest suite for the scripts, which it loads by file path. pyproject.toml exists only to give it a test environment; the scripts still run directly and install nothing.",
       "exports": [
-        "test_build_review_payload.py: word limit, severity ranking, the findings index and the build/check round trip of build-review-payload.py"
+        "test_build_review_payload.py: word limit, severity ranking, the findings index and the build/check round trip of build-review-payload.py",
+        "test_reply_to_threads.py: one reply per open thread, resolve-only reruns, the per-run limit, failure isolation and the gh calls of reply-to-threads.py"
       ],
       "depends_on": [
         "scripts/"
