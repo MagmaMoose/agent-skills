@@ -43,7 +43,9 @@ review rules. It checks the change against its linked issue (what was asked, wha
 was added that nobody asked for). The summary lists every inline finding on one line under its
 bottom line. Each inline comment opens with a short bold title and stays under 100 words, a
 mistake repeated across files is one comment listing the others, and what was not reviewed sits
-in a collapsed Review scope block of three lines at most. Other reviewers' open threads get one
+in a collapsed Review scope block of four lines at most, with the merge risk. A collapsed
+walkthrough says what changed per group of files, and a collapsed prompt restates the findings
+for a coding agent to fix on the branch. Other reviewers' open threads get one
 line each saying whether the review agrees. A re-review answers the one before it as a delta: it
 resolves its own threads a later commit fixed, lists the ones still open instead of posting them
 again, and marks a new finding on an unchanged line as previously missed. When Nievah gives security or quality a

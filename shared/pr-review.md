@@ -486,10 +486,30 @@ so leave it out unless you build the payload by hand (Fallback); then write each
 
 Reviewed at `<HEAD_SHA short>`<, a re-review of `<PREV_SHA short>`>. Instructions: <the step-1f
 files you applied, or "none">.
+Risk: <low, medium or high>: <what a bad merge would touch, in a few words>.
 Not reviewed: <each file you skipped or only skimmed, with why: generated, vendored, lockfile,
 binary, too large>, or "nothing skipped".
 Validated: <what you ran or reproduced and what it showed, in one line>. Leave this line out
 when you ran nothing.
+
+</details>
+
+<details>
+<summary>Walkthrough</summary>
+
+| Files | What changed |
+| --- | --- |
+| `<path>`<, `<related path>`> | <one line> |
+
+</details>
+
+<details>
+<summary>Prompt for AI agents</summary>
+
+~~~text
+<One numbered item per ⛔ and 🟡 finding: `path:line`, the change to make, and the command that
+proves it.>
+~~~
 
 </details>
 
@@ -523,8 +543,21 @@ _One line of genuine praise, if warranted._
 Leave out every section that would be empty: no "Asked vs done" without a linked issue, no
 re-review sections on a first review, no severity heading with nothing under it.
 
-The Review scope block is those three lines at most. It never lists the dimensions you
+The Review scope block is those four lines at most. It never lists the dimensions you
 considered, the review's own check, checks still running, or tools that were missing.
+
+**Risk** is the blast radius of a bad merge, not your confidence in the review: high for
+production, IAM or RBAC, network, secrets, data migrations, or anything many services share;
+low for docs, tests and isolated changes; medium otherwise.
+
+**Walkthrough** only when the pull request changes three or more files, and only on a first
+review. One row per group of related files (a module with its test, a manifest with its
+overlay), ten rows at most, each saying what changed, not whether it is good.
+
+**Prompt for AI agents** only when there is a ⛔ or 🟡 finding. It restates those findings for a
+coding agent working on the pull request's branch: imperative, `path:line`, the exact change
+and the command that proves it. No emoji, praise or nits. On a re-review, only the findings
+still open.
 
 **A re-review is a delta.** Its summary covers what changed since `PREV_SHA`; ⏳ Still open and
 ✅ Resolved carry the earlier findings, so don't restate them. Repeat Asked vs done only when an
