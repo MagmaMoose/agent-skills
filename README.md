@@ -42,16 +42,15 @@ path-scoped `.github/instructions/*.instructions.md`, so a team moving from Copi
 review rules. It checks the change against its linked issue (what was asked, what was done, what
 was added that nobody asked for). The summary lists every inline finding on one line under its
 bottom line. Each blocking or should-fix finding is kept only after the review has tried to refute
-it, and one whose fix lies in a file the diff leaves alone (docs, an index, a registry) goes in the
-summary, not on a line. Each inline comment opens with a short bold title and stays under 100
-words, a mistake repeated across files is one comment listing the others, and what was not reviewed
-sits in a collapsed Review scope block of four lines at most, with the merge risk. A collapsed
-walkthrough says what changed per group of files, and a collapsed prompt restates the findings for
-a coding agent to fix on the branch. Other reviewers' open threads get one line each saying whether
-the review agrees. A re-review answers the one before it as a delta: it resolves its own threads a
-later commit fixed, lists the ones still open instead of posting them again, and marks a new
-finding on an unchanged line as previously missed. When Nievah gives security or quality a section
-of its own, the review leaves that area to the section.
+it. Each inline comment opens with a short bold title and stays under 100 words, a mistake repeated
+across files is one comment listing the others, and what was not reviewed sits in a collapsed
+Review scope block of four lines at most, with the merge risk. A collapsed walkthrough says what
+changed per group of files, and a collapsed prompt restates the findings for a coding agent to fix
+on the branch. Other reviewers' open threads get one line each saying whether the review agrees. A
+re-review answers the one before it as a delta: it resolves its own threads a later commit fixed,
+lists the ones still open instead of posting them again, and marks a new finding on an unchanged
+line as previously missed. When Nievah gives security or quality a section of its own, the review
+leaves that area to the section.
 
 `pr-purge` clears every open pull request in a GitHub organisation, so none is left to worry
 about: each ends merged, or closed with a reason, or open with the exact thing only the owner
