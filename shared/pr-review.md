@@ -363,6 +363,13 @@ hardening as a should-fix. If relabeling leaves no ⛔ and no 🟡, the verdict 
 the policy above — that's the honest call for a mergeable PR, so don't inflate a nit to avoid
 it. A 🟡 must name either a failure reachable today or missing coverage for non-trivial logic.
 
+**Try to refute each finding before you keep it.** For every ⛔ and 🟡, look once for why it
+might be wrong: a guard or validation upstream, a caller that never passes that input, a test
+that pins the behaviour, or a design the repository states. If you find one, drop the finding
+or make it a 💬 nit. Keep it only when you can name the input or sequence that hits it and the
+wrong result it produces. A finding the author leaves unchanged costs their attention and
+the review's credibility, so a short list of findings that hold beats a long one.
+
 **Verdict** (from the policy at the top):
 - own PR → **`COMMENT`** always (blockers go under `### ⛔ Blocking` in the body).
 - not own PR, ≥1 **⛔ blocking** finding → **`REQUEST_CHANGES`**.
@@ -383,7 +390,9 @@ read its hunk headers `@@ -old,+new @@` and classify each line:
 - **Multi-line span** → include `"start_line"` + `"start_side"` **and** `"line"` + `"side"`,
   with `start_line` ≤ `line`, both on lines inside the diff.
 - **A line that is NOT in any hunk** (untouched code, a whole-file or architectural concern,
-  or a "this should have changed too but didn't" point) **cannot take an inline comment** —
+  or a "this should have changed too but didn't" point, such as a documentation, index,
+  registry, changelog or generated snapshot/contract update, even when a diff line triggered
+  it) **cannot take an inline comment** —
   put it in the review **body** instead, citing `path:line` in prose so it's still precise.
 
 **A concrete fix belongs on a diff line, not in the body.** Before concluding a finding is
@@ -397,8 +406,8 @@ comment rides 504 and spells out the fix. If the exact line to change is out of 
 one-click `suggestion` can't apply to it: say so and give the exact replacement to paste. The
 body is only for findings with NO anchorable line: a whole-file or architectural concern, a
 cross-file test-coverage gap, or a "this should have changed too but didn't" point. Every
-anchorable finding goes inline, and a should-fix in particular must never be demoted to the
-body while a lower-severity nit rides inline.
+anchorable finding goes inline. Except for the files-the-diff-leaves-alone case above, a
+should-fix must never be demoted to the body while a lower-severity nit rides inline.
 
 When the fix is small and unambiguous, make the inline comment a GitHub suggestion so the
 author can apply it in one click:
