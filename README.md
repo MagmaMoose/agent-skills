@@ -21,6 +21,7 @@ Every workflow is named `{noun}-{verb}`: the thing it acts on, then what it does
 | Docs sync | `/mm:docs-update` | `docs-update` |
 | Docs anonymisation | `/mm:docs-anonymise` | `docs-anonymise` |
 | Kubernetes audit | `/mm:k8s-audit` | `k8s-audit` |
+| Kubernetes workload hardening | `/mm:k8s-workloads` | `k8s-workloads` |
 | Kubernetes observability stack | `/mm:k8s-observability-stack` | `k8s-observability-stack` |
 | Codebase prune | `/mm:codebase-prune` | `codebase-prune` |
 | tvOS SwiftUI | `/mm:swiftui-build` | `swiftui-build` |
@@ -115,6 +116,16 @@ before fanning out across thirteen dimensions, each found and then adversarially
 with a ranked deliverable that leads with what is genuinely world-class, classifies every finding
 (including `falsely-claimed-fixed`, for the ones a document says are done and the cluster says are
 not), and lists the merge-ordering hazards among the open remediation PRs.
+
+`k8s-workloads` hardens and right-sizes the Kubernetes workloads one repository deploys, by editing
+the manifests it owns. It checks each workload against the Pod Security Standards' `restricted`
+profile, health probes, disruption budgets, spread and graceful shutdown, and sizes resources from
+measured usage the way KRR's `simple` strategy does: the CPU request at the 95th percentile, and
+memory at the peak plus 15%, from at least a week of data for that environment. Its rule is that a
+running workload is never traded for a tidier manifest. A setting changes only when the repository
+or the cluster evidence shows it is safe, such as a numeric non-root `USER` before `runAsNonRoot` or
+an endpoint that exists before a probe, and everything else goes in the report. Nievah runs it as a
+scheduled maintenance skill, with the cluster evidence from HolmesGPT.
 
 `k8s-observability-stack` deploys, reviews or scaffolds an HA metrics, logs and traces stack on any
 Kubernetes cluster from one fixed reference architecture: Prometheus with Thanos, Loki, Tempo,
