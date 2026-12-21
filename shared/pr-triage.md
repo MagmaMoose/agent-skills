@@ -692,7 +692,21 @@ Never announce "not pushed yet, run git push when ready" — that defeats the pu
 ## 4. Reply in the thread, then resolve it
 
 **Reply** to the specific thread with a short note on what you did (commit SHA helps).
-Use the thread's GraphQL `id` from step 1:
+
+**Post every reply through the reply helper.** After the push, write the run's replies to
+`.git/triage-replies.json` as `[{"thread_id": "<id from step 1>", "body": "Fixed in <sha>:
+<what and why>.", "resolve": true}]` and run it once:
+
+```bash
+python3 "$REPLY_HELPER" --repo "$OWNER/$REPO" --pr "$PR" --replies .git/triage-replies.json
+```
+
+`$REPLY_HELPER` is the first of `${CLAUDE_PLUGIN_ROOT}/scripts/reply-to-threads.py`,
+`.claude/scripts/reply-to-threads.py` and `scripts/reply-to-threads.py` that exists. It replies
+in each thread once and resolves it, skips a thread that is gone, resolved or already holds the
+reply, never opens a new thread, and stops at 50 replies a run. Report what it skipped. Only
+when no helper exists, use the two mutations below by hand, under the same rules. Use the
+thread's GraphQL `id` from step 1:
 
 ```bash
 gh api graphql -f query='
