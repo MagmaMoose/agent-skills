@@ -25,6 +25,6 @@ Every workflow spans three files:
 - Never @-import PROJECT_INDEX.json. Reference it by path only.
 - Deprecated aliases: tvos-swiftui -> swiftui-build, update-docs -> docs-update.
 - Bump both plugin versions (.claude-plugin/plugin.json and .codex-plugin/plugin.json) on release.
-- No build step. Scripts run directly; stdlib-only Python 3.
+- No build step. Scripts run directly; stdlib-only Python 3. Their tests: `uv run pytest`.
 
 Before locating unfamiliar code, read ./PROJECT_INDEX.json first.

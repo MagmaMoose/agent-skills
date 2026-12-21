@@ -1,0 +1,11 @@
+# Only the scripts' test suite lives here: the scripts run directly and install nothing.
+[project]
+name = "agent-skills"
+version = "0"
+requires-python = ">=3.10"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

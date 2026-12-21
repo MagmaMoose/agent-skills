@@ -21,6 +21,9 @@ scripts/k8s-harvest.sh <kube-context> ./harvest/prod
 
 # Repo harvest for codebase-prune
 scripts/cruft-harvest.sh . ./harvest/cruft
+
+# Script tests (Brimyr runs the same suite in CI)
+uv run pytest
 ```
 
 This repo has no build step. Scripts are run directly.
