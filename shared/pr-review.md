@@ -510,7 +510,7 @@ when you ran nothing.
 
 ~~~mermaid
 sequenceDiagram
-  <Only when the change alters a flow between three or more components; see below.>
+  %% <only when the change alters a flow between three or more components; see below.>
 ~~~
 
 </details>
