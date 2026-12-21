@@ -291,7 +291,9 @@ quality, has a section of its own on this review, filled by a separate review af
 Then that area is not yours: skip dimension 2 for security, and dimension 5 plus the test and
 quality half of dimension 8 for quality. A finding in that area you notice anyway goes in the
 inline comments with `"section": "security"` (or `"quality"`) on it, and the payload builder
-moves it into that section; never write those sections or their headings yourself.
+moves it into that section; never write those sections or their headings yourself. Once moved
+it has no inline thread, so the bottom line and summary name it as "in the security section"
+(or quality), never "(inline)" or "raised inline".
 
 1. **Correctness & logic** — off-by-ones, null/None handling, wrong conditionals, unhandled
    error paths, race conditions, resource leaks (unclosed sessions/handles), broken caller
