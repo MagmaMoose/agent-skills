@@ -40,11 +40,13 @@ one else's, read from the base branch so a pull request cannot rewrite the rules
 `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, and Copilot's `.github/copilot-instructions.md` and
 path-scoped `.github/instructions/*.instructions.md`, so a team moving from Copilot keeps its
 review rules. It checks the change against its linked issue (what was asked, what was done, what
-was added that nobody asked for). Each inline comment opens with a short bold title, a mistake
-repeated across files is one comment listing the others, and what was not reviewed sits in a
-collapsed Review scope block. A re-review answers the one before it: it resolves its own threads
-a later commit fixed, lists the ones still open instead of posting them again, and marks a new
-finding on an unchanged line as previously missed. When Nievah gives security or quality a
+was added that nobody asked for). The summary lists every inline finding on one line under its
+bottom line. Each inline comment opens with a short bold title and stays under 100 words, a
+mistake repeated across files is one comment listing the others, and what was not reviewed sits
+in a collapsed Review scope block of three lines at most. Other reviewers' open threads get one
+line each saying whether the review agrees. A re-review answers the one before it as a delta: it
+resolves its own threads a later commit fixed, lists the ones still open instead of posting them
+again, and marks a new finding on an unchanged line as previously missed. When Nievah gives security or quality a
 section of its own, the review leaves that area to the section.
 
 `pr-purge` clears every open pull request in a GitHub organisation, so none is left to worry
@@ -369,7 +371,9 @@ fetches them into a throwaway environment and installs nothing.
 
 `scripts/build-review-payload.py` assembles and validates the single GitHub review payload
 for `pr-review`, so review bodies and inline comments are written as plain Markdown instead of
-hand-escaped JSON. `pr-review` falls back to a hand-written payload when it's missing.
+hand-escaped JSON. It adds the one-line findings list under the bottom line and refuses an
+inline comment over 100 words of prose. `pr-review` falls back to a hand-written payload when
+it's missing.
 
 `scripts/docs-audit.py` does the mechanical half of `docs-update`: nav and page parity, broken
 relative links, dead heading anchors, source-anchor staleness (pages whose code moved on without

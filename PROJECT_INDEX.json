@@ -152,6 +152,16 @@
         "marketplace.json"
       ],
       "depends_on": []
+    },
+    "tests": {
+      "path": "tests/",
+      "purpose": "pytest suite for the scripts, which it loads by file path. pyproject.toml exists only to give it a test environment; the scripts still run directly and install nothing.",
+      "exports": [
+        "test_build_review_payload.py: word limit, severity ranking, the findings index and the build/check round trip of build-review-payload.py"
+      ],
+      "depends_on": [
+        "scripts/"
+      ]
     }
   },
   "callgraph_highlights": [
