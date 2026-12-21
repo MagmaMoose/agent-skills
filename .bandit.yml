@@ -1,0 +1,5 @@
+# `assert` is the pytest idiom, so B101 is skipped under tests/ only; bandit sees either path shape.
+assert_used:
+  skips:
+    - "*/tests/*"
+    - "tests/*"

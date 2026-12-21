@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 .claude/last_output.txt
 .claude/settings.local.json
+.venv/
+.pytest_cache/
+.coverage
+coverage.xml
