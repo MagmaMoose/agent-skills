@@ -367,7 +367,7 @@ it. A 🟡 must name either a failure reachable today or missing coverage for no
 might be wrong: a guard or validation upstream, a caller that never passes that input, a test
 that pins the behaviour, or a design the repository states. If you find one, drop the finding
 or make it a 💬 nit. Keep it only when you can name the input or sequence that hits it and the
-wrong result it produces. A finding the author declines costs their attention and the
+wrong result it produces. A finding the author leaves unchanged costs their attention and the
 review's credibility, so a short list of findings that hold beats a long one.
 
 **Verdict** (from the policy at the top):
