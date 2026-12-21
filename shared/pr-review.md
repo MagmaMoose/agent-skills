@@ -406,8 +406,8 @@ comment rides 504 and spells out the fix. If the exact line to change is out of 
 one-click `suggestion` can't apply to it: say so and give the exact replacement to paste. The
 body is only for findings with NO anchorable line: a whole-file or architectural concern, a
 cross-file test-coverage gap, or a "this should have changed too but didn't" point. Every
-anchorable finding goes inline, and, except for the files-the-diff-leaves-alone case above, a should-fix must never be
-demoted to the body while a lower-severity nit rides inline.
+anchorable finding goes inline. Except for the files-the-diff-leaves-alone case above, a
+should-fix must never be demoted to the body while a lower-severity nit rides inline.
 
 When the fix is small and unambiguous, make the inline comment a GitHub suggestion so the
 author can apply it in one click:
