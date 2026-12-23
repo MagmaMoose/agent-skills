@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-21",
+  "generated": "2026-12-23",
   "summary": "Shared agent workflows for Claude Code and Codex, covering PR review, PR triage, PR and issue sweeps, post-gate security and quality review, documentation sync, docs anonymisation, Kubernetes platform audit, Kubernetes observability stack, codebase prune, photo object removal, architecture diagrams, MikroTik RouterOS reference, tvOS SwiftUI, macOS SwiftUI, and context optimisation. Canonical logic lives in shared/; commands/ and skills/ are thin adapters for their respective platforms. Scripts provide standalone harvesters and payload builders used by the heavier workflows.",
   "entrypoints": [
     "commands/pr-review.md: Claude Code slash commands \u2014 each file in commands/ is /mm:{stem}",
@@ -132,7 +132,7 @@
     },
     "claude-plugin": {
       "path": ".claude-plugin/",
-      "purpose": "Claude Code plugin manifests. marketplace.json for registry; plugin.json defines the mm plugin (version 0.18.0).",
+      "purpose": "Claude Code plugin manifests. marketplace.json for registry; plugin.json defines the mm plugin (version 0.25.0).",
       "exports": [
         "marketplace.json",
         "plugin.json"
@@ -141,7 +141,7 @@
     },
     "codex-plugin": {
       "path": ".codex-plugin/",
-      "purpose": "Codex plugin manifest. plugin.json defines the agent-skills Codex plugin (version 1.16.0).",
+      "purpose": "Codex plugin manifest. plugin.json defines the agent-skills Codex plugin (version 1.23.0).",
       "exports": [
         "plugin.json"
       ],
@@ -154,6 +154,19 @@
         "marketplace.json"
       ],
       "depends_on": []
+    },
+    "github-workflows": {
+      "path": ".github/",
+      "purpose": "CI gates and dependency config. quality.yml runs the Brimyr patch-coverage gate; security.yml runs the Chargate security gate; release.yml runs the diatreme checks; dependabot.yml configures updates.",
+      "exports": [
+        "workflows/quality.yml",
+        "workflows/security.yml",
+        "workflows/release.yml",
+        "dependabot.yml"
+      ],
+      "depends_on": [
+        "tests/"
+      ]
     },
     "tests": {
       "path": "tests/",
