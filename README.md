@@ -348,10 +348,22 @@ review could not run:
 
 ```bash
 #!/bin/sh
+# Nothing to review when the push only deletes branches or tags.
+pushing=
+while read -r _ local_sha _ _; do
+  case "$local_sha" in *[!0]*) pushing=1 ;; esac
+done
+[ -n "$pushing" ] || exit 0
 report=$(claude -p "/mm:diff-review") || exit 0
 echo "$report"
 case "$report" in "Verdict: blocking"*) exit 1 ;; esac
 ```
+
+The hook reviews what is on your machine, not what the push carries: uncommitted edits in the
+working tree are reviewed too, so an unrelated edit can block a push. It also runs a model on
+every push, tag pushes included, so expect each push to wait for the review. Pass `--base <ref>`
+if the repository has no `origin/HEAD`, `main` or `master`, or commits are left out (the script
+warns when that happens).
 
 ### Codex marketplace install
 

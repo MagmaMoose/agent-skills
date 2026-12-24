@@ -137,3 +137,33 @@ def test_nothing_to_review_and_a_base_that_does_not_exist(repo):
     assert code == 0 and said == "Nothing to review: no uncommitted changes.\n"
     code, said, _diff = repo.run("--base", "nope")
     assert code != 0 and "merge-base failed" in said
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        ".aws/credentials",
+        "infra/prod.tfvars",
+        "infra/terraform.tfstate",
+        "infra/terraform.tfstate.backup",
+        ".dockercfg",
+        "web/.htpasswd",
+        "gcp/service-account-prod.json",
+        "k8s/secrets.yaml",
+        "k8s/secrets.yml",
+    ],
+)
+def test_common_credential_files_are_named_and_never_shown(repo, name):
+    repo.write(name, "hunter2\n")
+    _code, said, diff = repo.run()
+    assert "hunter2" not in diff and "hunter2" not in said
+    assert f"  {name} (not tracked, not ignored)" in said
+
+
+def test_a_missing_base_branch_is_warned_about_not_skipped_quietly(repo):
+    repo.git("branch", "-m", "main", "trunk")
+    code, said, diff = repo.run()
+    assert code == 0 and "warning: no base branch found" in said and "--base <ref>" in said
+    assert "uncommitted changes" in said and "committed = 1" not in diff
+    code, said, _diff = repo.run("--uncommitted")
+    assert "warning" not in said

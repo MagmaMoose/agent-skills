@@ -38,6 +38,15 @@ CREDENTIAL_NAMES = (
     "kubeconfig",
     "*.kubeconfig",
     "credentials.json",
+    "credentials",
+    "*.tfvars",
+    "*.tfvars.json",
+    "*.tfstate",
+    "*.tfstate.*",
+    ".dockercfg",
+    ".htpasswd",
+    "service-account*.json",
+    "secrets.y*ml",
 )
 ENV_TEMPLATES = {".env.example", ".env.sample", ".env.template", ".env.dist"}
 DIFF = ("diff", "--no-ext-diff", "--no-textconv", "--no-color", "--no-relative")
@@ -87,6 +96,13 @@ def main(argv: list[str] | None = None) -> int:
         if base:
             start = git("merge-base", base, "HEAD").strip()
             what = f"everything since {base}"
+        else:
+            # Quiet here would read as "clean": the commits on this branch would go unreviewed.
+            print(
+                "warning: no base branch found, so commits are not included; "
+                "pass --base <ref> to review them",
+                file=sys.stderr,
+            )
 
     with tempfile.TemporaryDirectory() as scratch:
         env = {**os.environ, "GIT_LITERAL_PATHSPECS": "0"}
