@@ -1,11 +1,12 @@
 {
-  "generated": "2026-12-21",
-  "summary": "Shared agent workflows for Claude Code and Codex, covering PR review, PR triage, PR and issue sweeps, post-gate security and quality review, documentation sync, docs anonymisation, Kubernetes platform audit, Kubernetes observability stack, codebase prune, photo object removal, architecture diagrams, MikroTik RouterOS reference, tvOS SwiftUI, macOS SwiftUI, and context optimisation. Canonical logic lives in shared/; commands/ and skills/ are thin adapters for their respective platforms. Scripts provide standalone harvesters and payload builders used by the heavier workflows.",
+  "generated": "2026-12-24",
+  "summary": "Shared agent workflows for Claude Code and Codex, covering PR review, local diff review, PR triage, PR and issue sweeps, post-gate security and quality review, documentation sync, docs anonymisation, Kubernetes platform audit, Kubernetes observability stack, codebase prune, photo object removal, architecture diagrams, MikroTik RouterOS reference, tvOS SwiftUI, macOS SwiftUI, and context optimisation. Canonical logic lives in shared/; commands/ and skills/ are thin adapters for their respective platforms. Scripts provide standalone harvesters and payload builders used by the heavier workflows.",
   "entrypoints": [
     "commands/pr-review.md: Claude Code slash commands \u2014 each file in commands/ is /mm:{stem}",
     "skills/pr-review/SKILL.md: Codex skills \u2014 each subdirectory in skills/ is a Codex skill named by dirname",
     "scripts/build-review-payload.py: standalone payload builder for pr-review",
     "scripts/reply-to-threads.py: standalone review-thread replier for pr-triage",
+    "scripts/local-diff.py: standalone local change collector for diff-review",
     "scripts/docs-audit.py: standalone docs auditor for docs-update",
     "scripts/k8s-harvest.sh: standalone cluster harvester for k8s-audit",
     "scripts/cruft-harvest.sh: standalone repo harvester for codebase-prune",
@@ -17,6 +18,7 @@
       "purpose": "Canonical workflow logic. Authoritative source for both platforms. Edit here first.",
       "exports": [
         "pr-review.md",
+        "diff-review.md",
         "pr-triage.md",
         "pr-purge.md",
         "issue-sweep.md",
@@ -53,6 +55,7 @@
       "purpose": "Claude Code slash command adapters (namespace: mm). Each file delegates to shared/. Three deprecated aliases forward to renamed workflows.",
       "exports": [
         "pr-review.md",
+        "diff-review.md",
         "pr-triage.md",
         "pr-purge.md",
         "issue-sweep.md",
@@ -87,6 +90,7 @@
       "purpose": "Codex skill adapters. Each subdirectory contains SKILL.md delegating to shared/.",
       "exports": [
         "pr-review",
+        "diff-review",
         "pr-triage",
         "pr-purge",
         "issue-sweep",
@@ -122,6 +126,7 @@
       "exports": [
         "build-review-payload.py: assembles GitHub review payload for pr-review (optional; pr-review falls back if missing)",
         "reply-to-threads.py: posts pr-triage replies once per review thread, never as a new thread (optional; pr-triage falls back if missing)",
+        "local-diff.py: writes the local change (commits, edits, untracked files) to a diff file for diff-review; leaves the index alone and never shows a credential file",
         "docs-audit.py: mechanical docs audit for docs-update",
         "k8s-harvest.sh: read-only cluster dump for k8s-audit; never harvests secret values",
         "cruft-harvest.sh: read-only repo dump for codebase-prune; universe is git ls-files",
@@ -160,7 +165,8 @@
       "purpose": "pytest suite for the scripts, which it loads by file path. pyproject.toml exists only to give it a test environment; the scripts still run directly and install nothing.",
       "exports": [
         "test_build_review_payload.py: word limit, severity ranking, the findings index and the build/check round trip of build-review-payload.py",
-        "test_reply_to_threads.py: one reply per open thread, resolve-only reruns, the per-run limit, failure isolation and the gh calls of reply-to-threads.py"
+        "test_reply_to_threads.py: one reply per open thread, resolve-only reruns, the per-run limit, failure isolation and the gh calls of reply-to-threads.py",
+        "test_local_diff.py: scope flags, untracked files, an untouched index, credential files and diff drivers of local-diff.py"
       ],
       "depends_on": [
         "scripts/"
@@ -174,6 +180,14 @@
         "shared/pr-review.md"
       ],
       "note": "shared/pr-review.md optionally uses scripts/build-review-payload.py; falls back to hand-written payload when missing"
+    },
+    {
+      "caller": "commands/diff-review.md",
+      "calls": [
+        "shared/diff-review.md",
+        "shared/pr-review.md"
+      ],
+      "note": "shared/diff-review.md collects the change with scripts/local-diff.py and takes its dimensions and severities from shared/pr-review.md"
     },
     {
       "caller": "commands/docs-update.md",
