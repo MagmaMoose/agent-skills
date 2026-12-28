@@ -2,7 +2,7 @@
 
 Shared agent workflows for the MagmaMoose stack, packaged for Claude Code and Codex.
 
-This repository keeps one source of truth for PR review, PR triage, PR and issue sweeps, post-gate security and quality review, documentation sync, docs anonymisation, Kubernetes platform audit, Kubernetes observability stacks, codebase prune, architecture diagrams, tvOS SwiftUI, and context optimisation, and welcome-back report work. Claude Code uses the `.claude-plugin` marketplace plus `commands/`, Codex uses the `.codex-plugin` manifest plus `skills/`, and the actual workflow logic lives in `shared/`.
+This repository keeps one source of truth for PR review, local diff review, PR triage, PR and issue sweeps, post-gate security and quality review, documentation sync, docs anonymisation, Kubernetes platform audit, Kubernetes observability stacks, codebase prune, architecture diagrams, tvOS SwiftUI, and context optimisation, and welcome-back report work. Claude Code uses the `.claude-plugin` marketplace plus `commands/`, Codex uses the `.codex-plugin` manifest plus `skills/`, and the actual workflow logic lives in `shared/`.
 
 Do not fork these workflows per project. Put project-specific rules in the target repository's `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, or relevant `README.md` files. The adapters instruct agents to read those files before acting and to treat explicit hard rules as blockers.
 
@@ -13,6 +13,7 @@ Every workflow is named `{noun}-{verb}`: the thing it acts on, then what it does
 | Workflow | Claude Code command | Codex skill |
 | --- | --- | --- |
 | PR review | `/mm:pr-review` | `pr-review` |
+| Local diff review | `/mm:diff-review` | `diff-review` |
 | PR triage | `/mm:pr-triage` | `pr-triage` |
 | PR purge | `/mm:pr-purge` | `pr-purge` |
 | Issue sweep | `/mm:issue-sweep` | `issue-sweep` |
@@ -52,6 +53,14 @@ re-review answers the one before it as a delta: it resolves its own threads a la
 lists the ones still open instead of posting them again, and marks a new finding on an unchanged
 line as previously missed. When Nievah gives security or quality a section of its own, the review
 leaves that area to the section.
+
+`diff-review` gives the change on your machine the review `pr-review` would give its pull request,
+before you push it. By default it covers everything since the branch left the base branch: commits,
+staged and unstaged edits, and new files git doesn't track yet; `--uncommitted`, `--staged`,
+`--base <ref>` and paths narrow it. It uses the same dimensions, repository rules and severities, and
+adds what only shows before a push: a file the change needs that git won't take along, leftovers,
+secrets, and files that shouldn't be in the repository. It prints its findings and stops. Nothing is
+edited, staged or posted, and it needs no pull request and no network beyond the model.
 
 `pr-purge` clears every open pull request in a GitHub organisation, so none is left to worry
 about: each ends merged, or closed with a reason, or open with the exact thing only the owner
@@ -304,6 +313,7 @@ claude plugin install mm@magmamoose
 Invoke the Claude commands with:
 
 ```text
+/mm:diff-review
 /mm:pr-review 123
 /mm:pr-triage 123
 /mm:chargate-security-review 123
@@ -331,6 +341,30 @@ Then the worker can run, for example:
 claude -p "/mm:pr-review 123"
 ```
 
+`diff-review` works the same way from a terminal or a script. Its report starts with
+`Verdict: blocking`, `Verdict: should-fix` or `Verdict: clean`, so a hook can act on it. As
+`.git/hooks/pre-push`, this stops a push with a blocking finding, and lets it through when the
+review could not run:
+
+```bash
+#!/bin/sh
+# Nothing to review when the push only deletes branches or tags.
+pushing=
+while read -r _ local_sha _ _; do
+  case "$local_sha" in *[!0]*) pushing=1 ;; esac
+done
+[ -n "$pushing" ] || exit 0
+report=$(claude -p "/mm:diff-review") || exit 0
+echo "$report"
+case "$report" in "Verdict: blocking"*) exit 1 ;; esac
+```
+
+The hook reviews what is on your machine, not what the push carries: uncommitted edits in the
+working tree are reviewed too, so an unrelated edit can block a push. It also runs a model on
+every push, tag pushes included, so expect each push to wait for the review. Pass `--base <ref>`
+if the repository has no `origin/HEAD`, `main` or `master`, or commits are left out (the script
+warns when that happens).
+
 ### Codex marketplace install
 
 ```bash
@@ -341,6 +375,7 @@ codex plugin add agent-skills@magmamoose
 Codex invocation examples:
 
 ```text
+Use the diff-review skill on my uncommitted changes.
 Use the pr-review skill on PR 123.
 Use the pr-triage skill on PR 123.
 Use the chargate-security-review skill on PR 123.
@@ -369,7 +404,7 @@ Use the context-optimise skill to set up the context stack in this repo.
 
 Every script is resolved by its workflow under `${CLAUDE_PLUGIN_ROOT}/scripts/`, `.claude/scripts/`,
 or `scripts/`, with a documented fallback when it isn't present. `build-review-payload.py`,
-`reply-to-threads.py` and `docs-audit.py` are stdlib-only Python 3. `photo-erase.py` is the one
+`reply-to-threads.py`, `local-diff.py` and `docs-audit.py` are stdlib-only Python 3. `photo-erase.py` is the one
 exception: image work needs NumPy, SciPy, Numba and Pillow, so it declares them inline (PEP 723)
 and runs with `uv run`, which fetches them into a throwaway environment and installs nothing.
 
@@ -381,6 +416,15 @@ it's missing.
 
 `scripts/reply-to-threads.py` posts `pr-triage`'s replies: once per review thread, never as a
 new thread, skipping threads that are gone, resolved or already answered.
+
+`scripts/local-diff.py` collects the change for `diff-review` and writes it to a file inside the
+git directory. It adds new files through a copy of the index, so what you have staged stays as it is,
+names credential files without showing them, and doesn't run the repository's diff drivers, since one
+that decrypts would put the secret in the diff.
+
+```bash
+python3 scripts/local-diff.py --staged
+```
 
 `scripts/docs-audit.py` does the mechanical half of `docs-update`: nav and page parity, broken
 relative links, dead heading anchors, source-anchor staleness (pages whose code moved on without
