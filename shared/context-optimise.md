@@ -204,11 +204,15 @@ Under ~500 tokens on its own. Contents, in order:
 
 Do **not** `@`-import `PROJECT_INDEX.json`, `.claude/decisions/`, or `.claude/sessions/`.
 
-**Once either file outgrows ~500 tokens, stop importing it.** Every entry added to an imported file
-is paid for in every session: one repo's footguns grew to 10,000 tokens that way. Replace the import
-with a pointer that says when to read the file, such as "Before changing code, list the titles with
-`grep -n '^- \*\*' .claude/COMMON_MISTAKES.md` and read every entry that touches your change." Drop
-no entries, and keep each title specific enough to match on.
+**Stop importing a file once it outgrows its budget.** Every entry added to an imported file is paid
+for in every session: one repo's footguns grew to 10,000 tokens that way. The budget is about 1,000
+tokens for `CLAUDE.md` plus everything it imports. When the total passes that, or either file passes
+~500 tokens on its own, stop importing the larger file first. Replace its import with a pointer that
+says when to read it, such as "Before changing code, list the titles with
+`grep -nE '^(#+ |[-*] \*\*|[0-9]+\. \*\*)' .claude/COMMON_MISTAKES.md` and read every entry that
+touches your change." Use the pattern the file really uses, and run it once: the count must match
+the number of entries before the import is removed. Drop no entries, and keep each title specific
+enough to match on.
 
 If a `CLAUDE.md` already exists, fold it in: keep every rule, move the long-form material into the
 on-demand files, and record the mapping for the report. Never start by deleting.
