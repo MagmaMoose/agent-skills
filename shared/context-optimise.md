@@ -194,8 +194,8 @@ Under ~500 tokens on its own. Contents, in order:
 
 1. One paragraph: what this repo is, who uses it, what breaking it costs.
 2. Build / test / lint / run commands, verbatim from the repo, or `@.claude/QUICK_START.md`.
-3. `@.claude/ARCHITECTURE_MAP.md`
-4. `@.claude/COMMON_MISTAKES.md`
+3. `@.claude/ARCHITECTURE_MAP.md`, while it is under ~500 tokens
+4. `@.claude/COMMON_MISTAKES.md`, while it is under ~500 tokens
 5. `Before locating unfamiliar code, read ./PROJECT_INDEX.json.`
 6. `Read .claude/decisions/ and .claude/sessions/ only when the task relates to them, never by
    default.`
@@ -203,6 +203,12 @@ Under ~500 tokens on its own. Contents, in order:
 8. The `[maintenance]` block from section 6.
 
 Do **not** `@`-import `PROJECT_INDEX.json`, `.claude/decisions/`, or `.claude/sessions/`.
+
+**Once either file outgrows ~500 tokens, stop importing it.** Every entry added to an imported file
+is paid for in every session: one repo's footguns grew to 10,000 tokens that way. Replace the import
+with a pointer that says when to read the file, such as "Before changing code, list the titles with
+`grep -n '^- \*\*' .claude/COMMON_MISTAKES.md` and read every entry that touches your change." Drop
+no entries, and keep each title specific enough to match on.
 
 If a `CLAUDE.md` already exists, fold it in: keep every rule, move the long-form material into the
 on-demand files, and record the mapping for the report. Never start by deleting.
