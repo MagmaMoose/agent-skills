@@ -57,8 +57,9 @@ it exists to avoid.
    resolve. `generated` changes only in an edit that changes something else in the file.
 3. **Layer 2, the session context** — the on-demand files (`ARCHITECTURE_MAP.md`,
    `COMMON_MISTAKES.md`, `QUICK_START.md`, `decisions/`, `sessions/`) and a root `CLAUDE.md` under
-   ~500 tokens that imports only the first two. Seed `COMMON_MISTAKES.md` from real evidence (fix
-   commits, reverts, explained workaround comments) or leave it empty and say so.
+   ~500 tokens that imports only the first two, and only while they fit the budget. Seed
+   `COMMON_MISTAKES.md` from real evidence (fix commits, reverts, explained workaround comments)
+   or leave it empty and say so.
 4. **Reconcile `CLAUDE.md` and `AGENTS.md`** — pick one canonical file, make the other point at
    it, and say in both which is which. Two files of record that drift apart are worse than one.
 5. **Layer 3, noise and access control** — `.gitignore` for what the build generates,
