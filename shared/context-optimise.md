@@ -194,8 +194,8 @@ Under ~500 tokens on its own. Contents, in order:
 
 1. One paragraph: what this repo is, who uses it, what breaking it costs.
 2. Build / test / lint / run commands, verbatim from the repo, or `@.claude/QUICK_START.md`.
-3. `@.claude/ARCHITECTURE_MAP.md`, while it is under ~500 tokens
-4. `@.claude/COMMON_MISTAKES.md`, while it is under ~500 tokens
+3. `@.claude/ARCHITECTURE_MAP.md`, while the budget below allows
+4. `@.claude/COMMON_MISTAKES.md`, while the budget below allows
 5. `Before locating unfamiliar code, read ./PROJECT_INDEX.json.`
 6. `Read .claude/decisions/ and .claude/sessions/ only when the task relates to them, never by
    default.`
@@ -206,13 +206,11 @@ Do **not** `@`-import `PROJECT_INDEX.json`, `.claude/decisions/`, or `.claude/se
 
 **Stop importing a file once it outgrows its budget.** Every entry added to an imported file is paid
 for in every session: one repo's footguns grew to 10,000 tokens that way. The budget is about 1,000
-tokens for `CLAUDE.md` plus everything it imports. When the total passes that, or either file passes
-~500 tokens on its own, stop importing the larger file first. Replace its import with a pointer that
-says when to read it, such as "Before changing code, list the titles with
-`grep -nE '^(#+ |[-*] \*\*|[0-9]+\. \*\*)' .claude/COMMON_MISTAKES.md` and read every entry that
-touches your change." Use the pattern the file really uses, and run it once: the count must match
-the number of entries before the import is removed. Drop no entries, and keep each title specific
-enough to match on.
+tokens for `CLAUDE.md` plus everything it imports. Past that, stop importing the larger file first,
+and replace its import with a pointer that says when to read it, such as "Before changing code, list
+the titles with `grep -nE '^([-*]|[0-9]+\.) \*\*' .claude/COMMON_MISTAKES.md` and read every entry
+that touches your change." Use the pattern the file really uses, and run it once: it must list every
+entry and nothing else. Drop no entries, and keep each title specific enough to match on.
 
 If a `CLAUDE.md` already exists, fold it in: keep every rule, move the long-form material into the
 on-demand files, and record the mapping for the report. Never start by deleting.
