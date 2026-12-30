@@ -23,7 +23,7 @@ Every workflow spans three files:
 - Edit shared/ first. commands/ and skills/ are thin adapters with no logic of their own.
 - Every new workflow needs all three files and a README.md table update.
 - Never @-import PROJECT_INDEX.json. Reference it by path only.
-- Deprecated aliases: tvos-swiftui -> swiftui-build, update-docs -> docs-update.
+- Deprecated aliases: pr-sweep -> pr-purge, tvos-swiftui -> swiftui-build, update-docs -> docs-update.
 - Bump both plugin versions (.claude-plugin/plugin.json and .codex-plugin/plugin.json) on release.
 - No build step. Scripts run directly; stdlib-only Python 3. Their tests: `uv run pytest`.
 

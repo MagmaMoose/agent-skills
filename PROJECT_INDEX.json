@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28",
+  "generated": "2026-12-30",
   "summary": "Shared agent workflows for Claude Code and Codex, covering PR review, local diff review, PR triage, PR and issue sweeps, post-gate security and quality review, documentation sync, docs anonymisation, Kubernetes platform audit, Kubernetes observability stack, codebase prune, photo object removal, architecture diagrams, MikroTik RouterOS reference, tvOS SwiftUI, macOS SwiftUI, and context optimisation. Canonical logic lives in shared/; commands/ and skills/ are thin adapters for their respective platforms. Scripts provide standalone harvesters and payload builders used by the heavier workflows.",
   "entrypoints": [
     "commands/pr-review.md: Claude Code slash commands \u2014 each file in commands/ is /mm:{stem}",
@@ -267,7 +267,7 @@
   "conventions": {
     "naming": "Workflows follow {noun}-{verb}. New workflows must be complete across all three layers: shared/, commands/, skills/.",
     "backwards_compat": "Claude command namespace is mm since plugin 0.15.0; it was claude-skills. Old installs reinstall as mm@magmamoose.",
-    "deprecated_aliases": "tvos-swiftui -> swiftui-build, update-docs -> docs-update. Forward only; will be removed in a future release.",
+    "deprecated_aliases": "pr-sweep -> pr-purge, tvos-swiftui -> swiftui-build, update-docs -> docs-update. Forward only; will be removed in a future release.",
     "scripts": "Stdlib-only Python 3, except photo-erase.py: image work needs numpy, scipy, numba and pillow, declared inline (PEP 723) and fetched by uv run into a throwaway environment. Never pip install into the user's environment.",
     "idempotent": "All workflows are idempotent. Second run merges, does not duplicate or clobber.",
     "plugin_versions": "Claude plugin and Codex plugin have separate version numbers. Bump both on release."
